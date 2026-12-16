@@ -138,6 +138,16 @@
   .nome-cel { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
   .tag.bump { background: rgba(231,102,36,.16); color: #ffb08a; }
+  .sel { background: var(--surface); border: 1px solid var(--line); padding: 7px 12px; border-radius: 999px; color: var(--ink); max-width: 220px; }
+  .sel.ativo { border-color: #338ced; color: #fff; }
+  .filtros-2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: -8px 0 18px; }
+  .filtros-2 label { font-size: 12px; color: var(--ink-3); }
+  .tag.hotmart { background: rgba(231,102,36,.16); color: #ffb08a; margin-left: 0; }
+  .tag.greenn { background: rgba(0,168,136,.16); color: #6fe0c6; margin-left: 0; }
+  .grade-4 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+  .grade-4 > .bloco { margin-bottom: 0; }
+  @media (max-width: 1100px) { .grade-4 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 700px) { .grade-4 { grid-template-columns: minmax(0,1fr); } }
   .tag.principal { background: rgba(99,164,255,.16); color: #a9cdff; }
   .st { display: inline-block; font-size: 12px; font-weight: 650; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
   .st.VENDA { background: rgba(47,208,138,.14); color: #7de8b6; }
@@ -268,6 +278,13 @@
       <span class="periodo-txt"><span id="periodo-txt"></span><br><small id="atualizado" style="color:var(--ink-3)"></small></span>
     </div>
 
+    <div class="filtros-2">
+      <label for="f-produto">Produto</label>
+      <select id="f-produto" class="sel"><option value="">Todos os produtos</option></select>
+      <label for="f-plataforma">Plataforma</label>
+      <select id="f-plataforma" class="sel"><option value="">Todas</option><option value="greenn">Greenn</option><option value="hotmart">Hotmart</option></select>
+    </div>
+
     <div id="erro-geral" class="alerta erro hidden"></div>
 
     <!-- ======== ABA VISÃO GERAL ======== -->
@@ -278,7 +295,7 @@
         <div class="card c-meta"><div class="rot"><i></i>ROAS</div><div class="val num" id="k-roas">–</div><div class="sub" id="k-roas-sub">faturamento ÷ investimento</div></div>
         <div class="card c-meta"><div class="rot"><i></i>Custo por venda</div><div class="val num" id="k-cpa">–</div><div class="sub">investimento ÷ vendas</div></div>
         <div class="card c-final"><div class="rot"><i></i>Lucro</div><div class="val num" id="k-lucro">–</div><div class="sub">líquido − reembolsos − anúncios</div></div>
-        <div class="card c-receita"><div class="rot"><i></i>Faturamento líquido</div><div class="val num" id="k-liquido">–</div><div class="sub">depois da taxa da Greenn</div></div>
+        <div class="card c-receita"><div class="rot"><i></i>Faturamento líquido</div><div class="val num" id="k-liquido">–</div><div class="sub">depois das taxas · na coprodução, a sua parte</div></div>
         <div class="card c-volume"><div class="rot"><i></i>Vendas</div><div class="val num" id="k-vendas">–</div><div class="sub">pagas no período</div><svg class="spark" id="sp-vendas" preserveAspectRatio="none"></svg></div>
         <div class="card c-volume"><div class="rot"><i></i>Ticket médio</div><div class="val num" id="k-ticket">–</div><div class="sub">bruto ÷ vendas</div></div>
         <div class="card c-reemb"><div class="rot"><i></i>Reembolsos</div><div class="val num" id="k-reemb">–</div><div class="sub num" id="k-reemb-sub">–</div><svg class="spark" id="sp-reemb" preserveAspectRatio="none"></svg></div>
@@ -303,11 +320,12 @@
         <div class="rolagem" id="t-meta-anun"></div>
       </div>
 
-      <div class="grade-3 linha-blocos">
+      <div class="grade-4 linha-blocos">
+        <div class="bloco"><h2>Por plataforma</h2><div id="t-plataforma"></div></div>
         <div class="bloco"><h2>De onde vieram <small>canal</small></h2><div id="t-canal"></div></div>
         <div class="bloco"><h2>Forma de pagamento</h2><div id="t-metodo"></div></div>
-        <div class="bloco"><h2>Por produto</h2><div id="t-produto"></div></div>
       </div>
+      <div class="bloco linha-blocos"><h2>Por produto</h2><div id="t-produto"></div></div>
       <div class="grade-2 linha-blocos">
         <div class="bloco"><h2>Campanhas que mais venderam <small>utm_campaign</small></h2><div id="t-campanha"></div></div>
         <div class="bloco"><h2>Criativos que mais venderam <small>utm_content</small></h2><div id="t-criativo"></div></div>
@@ -465,6 +483,29 @@ function tipoPorStatus(s) {
    CARREGAR DADOS
    ===================================================================== */
 let ultimaCarga = 0, carregando = false;
+const filtro = { produto: "", plataforma: "" };
+try { Object.assign(filtro, JSON.parse(localStorage.getItem("exito_filtro") || "{}")); } catch (e) {}
+function consultaUltimas() {
+  let q = sb.from("vendas_painel")
+    .select("transaction_id,status,tipo,pago_em,data_venda,data_reembolso,produto_nome,is_bump,valor_brl,valor,moeda,canal,utm_source,utm_campaign,utm_content,metodo_pagamento,plataforma,ignorada")
+    .or(`and(data_venda.gte.${periodo.ini},data_venda.lte.${periodo.fim}),and(data_reembolso.gte.${periodo.ini},data_reembolso.lte.${periodo.fim})`);
+  if (filtro.produto) q = q.eq("produto_nome", filtro.produto);
+  if (filtro.plataforma) q = q.eq("plataforma", filtro.plataforma);
+  return q.order("pago_em", { ascending: false, nullsFirst: false }).limit(100);
+}
+function montarFiltros(r) {
+  const sp = $("#f-produto"), lista = r.produtos_disponiveis || [...new Set((r.por_produto || []).map((x) => x.nome))];
+  if (filtro.produto && !lista.includes(filtro.produto)) lista.push(filtro.produto);
+  sp.innerHTML = `<option value="">Todos os produtos</option>` + lista.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+  sp.value = filtro.produto; $("#f-plataforma").value = filtro.plataforma;
+  sp.classList.toggle("ativo", !!filtro.produto); $("#f-plataforma").classList.toggle("ativo", !!filtro.plataforma);
+}
+document.addEventListener("change", (e) => {
+  if (e.target.id !== "f-produto" && e.target.id !== "f-plataforma") return;
+  filtro.produto = $("#f-produto").value; filtro.plataforma = $("#f-plataforma").value;
+  try { localStorage.setItem("exito_filtro", JSON.stringify(filtro)); } catch (err) {}
+  carregar();
+});
 async function carregar(automatico = false) {
   if (carregando) return;
   carregando = true;
@@ -475,12 +516,8 @@ async function carregar(automatico = false) {
     if (MODO_DEMO) ({ resumo, ultimas } = demo(periodo.ini, periodo.fim));
     else {
       const [r, u] = await Promise.all([
-        sb.rpc("dashboard_resumo", { p_inicio: periodo.ini, p_fim: periodo.fim }),
-        sb.from("vendas_painel")
-          .select("transaction_id,status,tipo,pago_em,data_venda,data_reembolso,produto_nome,is_bump,valor_brl,valor,moeda,canal,utm_source,utm_campaign,utm_content,metodo_pagamento,ignorada")
-          .or(`and(data_venda.gte.${periodo.ini},data_venda.lte.${periodo.fim}),and(data_reembolso.gte.${periodo.ini},data_reembolso.lte.${periodo.fim})`)
-          .order("pago_em", { ascending: false, nullsFirst: false })
-          .limit(100),
+        sb.rpc("dashboard_resumo", { p_inicio: periodo.ini, p_fim: periodo.fim, p_produto: filtro.produto || null, p_plataforma: filtro.plataforma || null }),
+        consultaUltimas()
       ]);
       if (r.error) throw r.error;
       if (u.error) throw u.error;
@@ -516,6 +553,7 @@ function mostrarErro(t) { const el = $("#erro-geral"); el.textContent = t; el.cl
 let ultimoResumo = null;
 function desenhar(r, ultimas) {
   ultimoResumo = r;
+  montarFiltros(r);
   const c = r.cards;
   $("#k-bruto").textContent = brl(c.bruto);
   $("#k-liquido").textContent = brl(c.liquido);
@@ -540,6 +578,9 @@ function desenhar(r, ultimas) {
   // alertas
   let al = "";
   if (c.outra_moeda > 0) al += `<div class="alerta aviso"><b>${int(c.outra_moeda)} venda(s) em outra moeda</b> no período. Elas contam em "Vendas", mas ficam fora do faturamento em reais.</div>`;
+  const semProd = r.campanhas_sem_produto || [];
+  if (filtro.produto && semProd.length) al += `<div class="alerta aviso"><b>${int(semProd.length)} campanha(s) da Meta ainda sem produto ligado</b> (${semProd.map((x) => esc(x.nome || x.id)).join(", ")}). O investimento delas fica fora deste filtro até ter uma venda com utm_id ou ser ligada na tabela meta_campanha_produto.</div>`;
+  if (filtro.plataforma === "hotmart" && Number(c.investimento) > 0) al += `<div class="alerta aviso">O investimento mostrado é de todas as campanhas ligadas aos produtos do filtro. Para separar por plataforma, filtre também por produto.</div>`;
   $("#alertas").innerHTML = al;
 
   const umDia = periodo.ini === periodo.fim && Array.isArray(r.por_hora);
@@ -547,6 +588,7 @@ function desenhar(r, ultimas) {
   grafico(umDia ? r.por_hora : r.diario);
 
   tabela("#t-produto", r.por_produto, (x) => esc(x.nome) + (x.bump ? '<span class="tag bump">Order bump</span>' : '<span class="tag principal">Principal</span>'));
+  rosca("#t-plataforma", r.por_plataforma || [{ nome: "greenn", qtd: c.vendas, valor: c.bruto, reemb: c.reemb_qtd }], (x) => NOME_PLAT[x.nome] || x.nome, (x) => COR_PLAT[x.nome] || COR_OUTRO);
   rosca("#t-canal", r.por_canal, (x) => NOME_CANAL[x.nome] || x.nome, (x) => COR_CANAL[x.nome] || COR_OUTRO);
   rosca("#t-metodo", juntarMetodos(r.por_metodo), (x) => x.nome, (x) => COR_METODO[x.nome] || COR_OUTRO);
   tabela("#t-campanha", r.por_campanha, (x) => esc(x.nome));
@@ -566,9 +608,10 @@ function desenhar(r, ultimas) {
 
   const visiveis = mostrarTodas ? ultimas : ultimas.slice(0, 20);
   $("#t-ultimas").innerHTML = ultimas.length
-    ? `<table><thead><tr><th>Quando</th><th>Produto</th><th>Status</th><th class="r">Valor</th><th>Pagamento</th><th>Canal</th><th>source / campaign / content</th></tr></thead><tbody>${visiveis.map((v) => `
+    ? `<table><thead><tr><th>Quando</th><th>Plataforma</th><th>Produto</th><th>Status</th><th class="r">Valor</th><th>Pagamento</th><th>Canal</th><th>source / campaign / content</th></tr></thead><tbody>${visiveis.map((v) => `
         <tr class="${v.ignorada ? "ignorada" : ""}" title="${v.ignorada ? "Ignorada (teste ou ignorar_ids)" : esc(v.transaction_id)}">
           <td class="num" style="white-space:nowrap">${v.pago_em ? fmtHora(v.pago_em) : fmtDia(v.data_venda)}</td>
+          <td><span class="tag ${esc(v.plataforma || "greenn")}">${esc(NOME_PLAT[v.plataforma || "greenn"] || v.plataforma)}</span></td>
           <td class="nome-cel">${esc(v.produto_nome || "–")}${v.is_bump ? '<span class="tag bump">Bump</span>' : ""}</td>
           <td><span class="st ${esc(v.tipo)}">${{ VENDA: "Venda", REEMBOLSO: "Reembolso", PENDENTE: "Pendente" }[v.tipo] || esc(v.tipo)}</span></td>
           <td class="r num">${v.moeda && v.moeda !== "BRL" ? esc(v.moeda) + " " + Number(v.valor || 0).toFixed(2) : brl(v.valor_brl)}</td>
@@ -604,6 +647,8 @@ function nomeMetodo(m) {
 const COR_CANAL = { pago: "#338ced", recuperacao: "#00a888", organico: "#d28e05" };
 const COR_METODO = { "Pix": "#00a888", "Cartão de crédito": "#338ced", "Boleto": "#d28e05", "Dois cartões": "#63a4ff" };
 const COR_OUTRO = "#5b6f96";
+const COR_PLAT = { greenn: "#00a888", hotmart: "#e76624" };
+const NOME_PLAT = { greenn: "Greenn", hotmart: "Hotmart" };
 
 /* ---------- SIMULADOR ---------- */
 const sv = (id) => Math.max(0, parseFloat(String($(id).value).replace(",", ".")) || 0);
@@ -1108,14 +1153,18 @@ function demo(ini, fim) {
       const base = { transaction_id: String(id++), tipo: ref && reembDia <= hojeBR() ? "REEMBOLSO" : "VENDA", data_venda: d, pago_em: `${d}T${hojeBR() === d ? "08" : hora}:${String(Math.floor(rnd() * 59)).padStart(2, "0")}:00-03:00`,
         data_reembolso: ref && reembDia <= hojeBR() ? reembDia : null, produto_nome: "Edita IA", is_bump: false, valor_brl: 37, valor: 37, moeda: "BRL",
         metodo_pagamento: metodos[Math.floor(rnd() * metodos.length)], utm_source: c[0], utm_medium: c[1], utm_campaign: c[2], utm_content: c[3], ignorada: false };
+      if (rnd() < 0.3) { base.plataforma = "hotmart"; base.produto_nome = "Instagram Máquina de Vendas"; base.valor_brl = base.valor = 97; } else base.plataforma = "greenn";
       base.canal = /facebook|^ig$|cpc|paid/.test([c[0], c[1]].join(" ")) ? "pago" : /whatsapp|recupera/.test([c[0], c[1]].join(" ")) ? "recuperacao" : "organico";
       lista.push(base);
-      if (bump) lista.push({ ...base, transaction_id: String(id++), produto_nome: "Pack de Prompts (bump)", is_bump: true, valor_brl: 17, valor: 17, tipo: "VENDA", data_reembolso: null });
+      if (bump && base.plataforma === "greenn") lista.push({ ...base, transaction_id: String(id++), produto_nome: "Pack de Prompts (bump)", is_bump: true, valor_brl: 17, valor: 17, tipo: "VENDA", data_reembolso: null });
     }
     d = somaDias(d, 1);
   }
-  const P = lista.filter((v) => v.data_venda >= ini && v.data_venda <= fim);
-  const R = lista.filter((v) => v.tipo === "REEMBOLSO" && v.data_reembolso >= ini && v.data_reembolso <= fim);
+  const produtosTodos = [...new Set(lista.map((v) => v.produto_nome))].sort();
+  const passa = (v) => (!filtro.produto || v.produto_nome === filtro.produto) && (!filtro.plataforma || v.plataforma === filtro.plataforma);
+  const listaF = lista.filter(passa);
+  const P = listaF.filter((v) => v.data_venda >= ini && v.data_venda <= fim);
+  const R = listaF.filter((v) => v.tipo === "REEMBOLSO" && v.data_reembolso >= ini && v.data_reembolso <= fim);
   const soma = (a) => a.reduce((s, v) => s + v.valor_brl, 0);
   const agrupar = (f, lim = 30) => { const m = new Map(); P.forEach((v) => { const k = f(v); const o = m.get(k) || { nome: k, qtd: 0, valor: 0, reemb: 0 }; o.qtd++; o.valor += v.valor_brl; if (v.tipo === "REEMBOLSO") o.reemb++; m.set(k, o); }); return [...m.values()].sort((a, b) => b.valor - a.valor).slice(0, lim); };
   const dias = []; for (let x = ini; x <= fim; x = somaDias(x, 1)) {
@@ -1148,9 +1197,9 @@ function demo(ini, fim) {
       cpa: P.length && invest ? +(invest / P.length).toFixed(2) : null, lucro: bruto * 0.9 - soma(R) * 0.9 - invest },
     por_produto: produtos, por_canal: agrupar((v) => v.canal), por_campanha: agrupar((v) => v.utm_campaign || "(sem utm_campaign)"),
     por_criativo: agrupar((v) => v.utm_content || "(sem utm_content)"), por_metodo: agrupar((v) => v.metodo_pagamento || "(não informado)"),
-    diario: dias, por_hora: horas, nao_reconhecidas: P.some((v) => v.utm_source === "tiktok") ? [{ source: "tiktok", medium: "video", campaign: "teste_tt", qtd: P.filter((v) => v.utm_source === "tiktok").length }] : [],
+    diario: dias, por_hora: horas, produtos_disponiveis: produtosTodos, campanhas_sem_produto: [], por_plataforma: agrupar((v) => v.plataforma), nao_reconhecidas: P.some((v) => v.utm_source === "tiktok") ? [{ source: "tiktok", medium: "video", campaign: "teste_tt", qtd: P.filter((v) => v.utm_source === "tiktok").length }] : [],
   };
-  const ultimas = [...lista].filter((v) => (v.data_venda >= ini && v.data_venda <= fim) || (v.data_reembolso && v.data_reembolso >= ini && v.data_reembolso <= fim))
+  const ultimas = [...listaF].filter((v) => (v.data_venda >= ini && v.data_venda <= fim) || (v.data_reembolso && v.data_reembolso >= ini && v.data_reembolso <= fim))
     .sort((a, b) => b.pago_em.localeCompare(a.pago_em)).slice(0, 100);
   return { resumo, ultimas, lista: P };
 }
