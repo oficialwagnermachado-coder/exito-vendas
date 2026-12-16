@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Vendas · Êxito Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #06101f;
+    --surface: #0c1a33;
+    --surface-2: #10223f;
+    --line: #1b3258;
+    --grid: #172c4f;
+    --ink: #eaf1ff;
+    --ink-2: #a3b5d9;
+    --ink-3: #6c82ad;
+    --brand: #2f80ff;
+    --brand-2: #63a4ff;
+    --brand-dark: #1f63d6;
+    --series-vendas: #338ced;
+    --series-reemb: #e76624;
+    --c-pago: #338ced;
+    --c-recuperacao: #00a888;
+    --c-organico: #d28e05;
+    --ok: #2fd08a;
+    --warn: #f2b233;
+    --bad: #ff6b6b;
+    --radius: 14px;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: radial-gradient(1200px 500px at 80% -10%, #0f2a57 0%, transparent 60%), var(--bg); min-height: 100vh; }
+  button, input, select { font: inherit; }
+  .hidden { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  /* ---------- topo ---------- */
+  header { background: linear-gradient(90deg, #081631, #0c2554); border-bottom: 1px solid var(--line); color: #fff; padding: 14px 22px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; position: sticky; top: 0; z-index: 10; }
+  .logo { font-weight: 800; letter-spacing: -.02em; font-size: 18px; }
+  .logo span { color: var(--brand-2); }
+  .tabs { display: flex; gap: 4px; margin-left: 8px; }
+  .tab { background: none; border: 0; color: var(--ink-2); padding: 7px 13px; border-radius: 9px; cursor: pointer; }
+  .tab.ativo { background: rgba(47,128,255,.18); color: #fff; box-shadow: inset 0 0 0 1px rgba(99,164,255,.35); }
+  .usuario { margin-left: auto; display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); }
+  .btn-sair { background: none; border: 1px solid var(--line); color: var(--ink); padding: 5px 11px; border-radius: 9px; cursor: pointer; }
+
+  main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  .demo { background: rgba(242,178,51,.1); border: 1px solid rgba(242,178,51,.35); color: #ffd98a; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; }
+
+  /* ---------- filtros ---------- */
+  .filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
+  .chip { background: var(--surface); border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; cursor: pointer; color: var(--ink-2); }
+  .chip:hover { color: #fff; border-color: #2a4a80; }
+  .chip.ativo { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 6px 18px rgba(47,128,255,.35); }
+  .personalizado { display: flex; gap: 6px; align-items: center; color: var(--ink-2); }
+  .personalizado input { border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; background: var(--surface); color: var(--ink); color-scheme: dark; }
+  .periodo-txt { color: var(--ink-2); font-size: 13px; margin-left: auto; text-align: right; }
+
+  /* ---------- cards ---------- */
+  .cards { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { position: relative; overflow: hidden; background: linear-gradient(160deg, #11274b 0%, #0b1931 100%); border-radius: var(--radius); padding: 14px 16px 12px; border: 1px solid var(--line); }
+  .card::after { content: ""; position: absolute; inset: auto -30px -40px auto; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, var(--cor, var(--brand)) 0%, transparent 70%); opacity: .18; }
+  .card .rot { color: var(--ink-2); font-size: 12.5px; display: flex; align-items: center; gap: 7px; }
+  .card .rot i { width: 8px; height: 8px; border-radius: 50%; background: var(--cor, var(--brand)); }
+  .card .val { font-size: 23px; font-weight: 750; letter-spacing: -.02em; margin-top: 6px; white-space: nowrap; }
+  .card .sub { color: var(--ink-3); font-size: 12px; margin-top: 2px; }
+  .card svg.spark { display: block; width: 100%; height: 30px; margin-top: 8px; }
+  .c-receita { --cor: #338ced; }
+  .c-volume  { --cor: #63a4ff; }
+  .c-reemb   { --cor: #e76624; }
+  .c-final   { --cor: #2fd08a; }
+  .c-meta    { --cor: #00a888; }
+  .val.pos { color: #7de8b6; } .val.neg { color: #ff9a9a; }
+  .meta-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: -4px 0 14px; color: var(--ink-2); font-size: 13px; }
+  .meta-barra .btn { padding: 8px 14px; font-size: 13.5px; }
+  .roas { display: inline-block; min-width: 54px; text-align: center; font-weight: 750; padding: 3px 9px; border-radius: 999px; font-size: 13px; }
+  .roas.bom { background: rgba(47,208,138,.15); color: #7de8b6; }
+  .roas.medio { background: rgba(242,178,51,.14); color: #ffd27a; }
+  .roas.ruim { background: rgba(255,107,107,.14); color: #ffadad; }
+  .roas.sem { background: rgba(255,255,255,.06); color: var(--ink-3); }
+
+  /* ---------- blocos ---------- */
+  .bloco { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
+  .bloco h2 { font-size: 15px; margin: 0 0 12px; font-weight: 700; color: #fff; }
+  .bloco h2 small { color: var(--ink-3); font-weight: 400; margin-left: 6px; }
+  .grade-2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+  .grade-3 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr); gap: 16px; }
+  .grade-2 > .bloco, .grade-3 > .bloco { margin-bottom: 0; }
+  .linha-blocos { margin-bottom: 16px; }
+
+  .alerta { border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
+  .alerta.aviso { background: rgba(242,178,51,.08); border: 1px solid rgba(242,178,51,.35); color: #ffdf9e; }
+  .alerta.erro { background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.4); color: #ffc2c2; }
+  .alerta.okk { background: rgba(47,208,138,.08); border: 1px solid rgba(47,208,138,.4); color: #a8f0cd; }
+  .alerta ul { margin: 6px 0 0; padding-left: 18px; }
+  .alerta code { background: rgba(255,255,255,.08); padding: 1px 5px; border-radius: 4px; }
+
+  /* ---------- gráficos ---------- */
+  .legenda { display: flex; gap: 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; flex-wrap: wrap; }
+  .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  #grafico { position: relative; width: 100%; height: 290px; }
+  #grafico svg { display: block; width: 100%; height: 100%; }
+  .tip { position: absolute; pointer-events: none; background: #020814; border: 1px solid #2a4a80; color: #fff; font-size: 12.5px; padding: 8px 10px; border-radius: 9px; white-space: nowrap; transform: translate(-50%, -100%); z-index: 5; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .tip b { display: block; margin-bottom: 3px; }
+  .tip i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+
+  .donut { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+  .donut svg { width: 170px; height: 170px; align-self: center; }
+  .donut ul { list-style: none; margin: 0; padding: 0; }
+  .donut li { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--grid); font-size: 13.5px; }
+  .donut li:last-child { border-bottom: 0; }
+  .donut li i { width: 10px; height: 10px; border-radius: 3px; }
+  .donut li span.p { color: var(--ink-3); font-size: 12px; margin-left: 6px; }
+  .donut li b { text-align: right; font-weight: 650; }
+
+  .hbar { display: grid; gap: 10px; }
+  .hbar .lin { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; align-items: end; }
+  .hbar .nm { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbar .vl { font-size: 13px; text-align: right; white-space: nowrap; }
+  .hbar .vl small { color: var(--ink-3); margin-left: 6px; }
+  .hbar .tr { grid-column: 1 / -1; height: 10px; background: #0a1a33; border-radius: 6px; overflow: hidden; }
+  .hbar .tr > div { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #1f63d6, #4fa0ff); }
+
+  /* ---------- tabelas ---------- */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; color: var(--ink-3); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 8px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+  tbody tr:hover td { background: rgba(47,128,255,.05); }
+  td.r, th.r { text-align: right; }
+  tr:last-child td { border-bottom: 0; }
+  .nome-cel { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+  .tag.bump { background: rgba(231,102,36,.16); color: #ffb08a; }
+  .tag.principal { background: rgba(99,164,255,.16); color: #a9cdff; }
+  .st { display: inline-block; font-size: 12px; font-weight: 650; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .st.VENDA { background: rgba(47,208,138,.14); color: #7de8b6; }
+  .st.REEMBOLSO { background: rgba(231,102,36,.16); color: #ffad85; }
+  .st.PENDENTE { background: rgba(255,255,255,.07); color: var(--ink-2); }
+  .rolagem { overflow-x: auto; }
+  .ignorada td { opacity: .4; }
+  .vazio { color: var(--ink-3); font-size: 14px; padding: 12px 0; }
+  .utm { color: var(--ink-2); font-size: 12.5px; }
+
+  /* ---------- login ---------- */
+  #tela-login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(900px 500px at 50% 0%, #123a7a 0%, transparent 70%), #050d1a; }
+  .login-box { background: linear-gradient(180deg, #10223f, #0b1830); border: 1px solid var(--line); border-radius: 18px; padding: 30px; width: 100%; max-width: 370px; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .login-box .logo { color: #fff; font-size: 22px; margin-bottom: 4px; }
+  .login-box p { color: var(--ink-2); margin: 0 0 18px; font-size: 14px; }
+  .login-box label { display: block; font-size: 13px; color: var(--ink-2); margin: 10px 0 4px; }
+  .login-box input { width: 100%; border: 1px solid var(--line); background: #07142a; color: var(--ink); border-radius: 10px; padding: 11px 12px; font-size: 16px; }
+  .login-box input:focus { outline: 2px solid var(--brand); border-color: transparent; }
+  .btn { background: var(--brand); color: #fff; border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+  .btn:hover { background: var(--brand-dark); }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn.sec { background: #1b3258; }
+  .login-box .btn { width: 100%; margin-top: 18px; }
+  .msg-erro { color: var(--bad); font-size: 13.5px; margin-top: 10px; min-height: 1em; }
+
+  /* ---------- conferência ---------- */
+  .passos { color: var(--ink-2); font-size: 14px; margin: 0 0 14px; padding-left: 18px; }
+  input[type=file] { color: var(--ink-2); }
+  .mapa { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+  .mapa label { font-size: 12.5px; color: var(--ink-2); display: block; margin-bottom: 3px; }
+  .mapa select { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 7px; background: #07142a; color: var(--ink); }
+  .resumo-conf { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin: 14px 0; }
+  .resumo-conf div { background: #07142a; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .resumo-conf b { display: block; font-size: 20px; }
+  .resumo-conf span { font-size: 12.5px; color: var(--ink-2); }
+
+  @media (max-width: 1100px) { .cards { grid-template-columns: repeat(3, minmax(0,1fr)); } .grade-3 { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } .grade-3 > .bloco:last-child { grid-column: 1 / -1; } }
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grade-2, .grade-3 { grid-template-columns: minmax(0,1fr); }
+    .card .val { font-size: 19px; }
+    .periodo-txt { margin-left: 0; width: 100%; text-align: left; }
+    .resumo-conf { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .usuario span { display: none; }
+    header { padding: 12px 14px; }
+    #grafico { height: 240px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== LOGIN =================== -->
+<section id="tela-login" class="hidden">
+  <form class="login-box" id="form-login">
+    <div class="logo">Êxito<span>.</span> Vendas</div>
+    <p>Entre com o usuário criado no Supabase.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" required>
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button class="btn" id="btn-entrar" type="submit">Entrar</button>
+    <div class="msg-erro" id="erro-login"></div>
+  </form>
+</section>
+
+<!-- =================== APP =================== -->
+<section id="app" class="hidden">
+  <header>
+    <div class="logo">Êxito<span>.</span> Vendas</div>
+    <nav class="tabs">
+      <button class="tab ativo" data-aba="geral">Visão geral</button>
+      <button class="tab" data-aba="conferencia">Conferência</button>
+    </nav>
+    <div class="usuario"><span id="email-logado"></span><button class="btn-sair" id="btn-sair">Sair</button></div>
+  </header>
+
+  <main>
+    <div class="demo hidden" id="aviso-demo">
+      <b>Modo demonstração.</b> Os números abaixo são inventados. Quando você colar a URL e a chave do Supabase no topo do código, o dashboard passa a mostrar as vendas reais e pede login.
+    </div>
+
+    <div class="filtros">
+      <button class="chip" data-periodo="hoje">Hoje</button>
+      <button class="chip" data-periodo="ontem">Ontem</button>
+      <button class="chip" data-periodo="7d">7 dias</button>
+      <button class="chip ativo" data-periodo="mes">Este mês</button>
+      <button class="chip" data-periodo="custom">Personalizado</button>
+      <span class="personalizado hidden" id="box-custom">
+        <input type="date" id="data-ini"> até <input type="date" id="data-fim">
+        <button class="chip" id="aplicar-custom">Aplicar</button>
+      </span>
+      <span class="periodo-txt"><span id="periodo-txt"></span><br><small id="atualizado" style="color:var(--ink-3)"></small></span>
+    </div>
+
+    <div id="erro-geral" class="alerta erro hidden"></div>
+
+    <!-- ======== ABA VISÃO GERAL ======== -->
+    <div id="aba-geral">
+      <div class="cards">
+        <div class="card c-receita"><div class="rot"><i></i>Faturamento bruto</div><div class="val num" id="k-bruto">–</div><div class="sub">preço dos produtos, sem juros</div><svg class="spark" id="sp-bruto" preserveAspectRatio="none"></svg></div>
+        <div class="card c-meta"><div class="rot"><i></i>Investimento Meta</div><div class="val num" id="k-invest">–</div><div class="sub" id="k-invest-sub">gasto em anúncios</div><svg class="spark" id="sp-gasto" preserveAspectRatio="none"></svg></div>
+        <div class="card c-meta"><div class="rot"><i></i>ROAS</div><div class="val num" id="k-roas">–</div><div class="sub" id="k-roas-sub">faturamento ÷ investimento</div></div>
+        <div class="card c-meta"><div class="rot"><i></i>Custo por venda</div><div class="val num" id="k-cpa">–</div><div class="sub">investimento ÷ vendas</div></div>
+        <div class="card c-final"><div class="rot"><i></i>Lucro</div><div class="val num" id="k-lucro">–</div><div class="sub">líquido − reembolsos − anúncios</div></div>
+        <div class="card c-receita"><div class="rot"><i></i>Faturamento líquido</div><div class="val num" id="k-liquido">–</div><div class="sub">depois da taxa da Greenn</div></div>
+        <div class="card c-volume"><div class="rot"><i></i>Vendas</div><div class="val num" id="k-vendas">–</div><div class="sub">pagas no período</div><svg class="spark" id="sp-vendas" preserveAspectRatio="none"></svg></div>
+        <div class="card c-volume"><div class="rot"><i></i>Ticket médio</div><div class="val num" id="k-ticket">–</div><div class="sub">bruto ÷ vendas</div></div>
+        <div class="card c-reemb"><div class="rot"><i></i>Reembolsos</div><div class="val num" id="k-reemb">–</div><div class="sub num" id="k-reemb-sub">–</div><svg class="spark" id="sp-reemb" preserveAspectRatio="none"></svg></div>
+        <div class="card c-final"><div class="rot"><i></i>Bruto − reembolsos</div><div class="val num" id="k-final">–</div><div class="sub">o que ficou de fato</div></div>
+      </div>
+      <div class="meta-barra"><span id="meta-status"></span><button class="btn sec" id="btn-meta" type="button">Atualizar Meta agora</button></div>
+
+      <div id="alertas"></div>
+
+      <div class="bloco">
+        <h2><span id="titulo-grafico">Faturamento por dia</span> <small>vendas × investimento × reembolsos, em R$</small></h2>
+        <div class="legenda"><span><i style="background:var(--series-vendas)"></i>Vendas</span><span id="leg-gasto"><i style="background:#00a888"></i>Investimento Meta</span><span><i style="background:var(--series-reemb)"></i>Reembolsos</span></div>
+        <div id="grafico"></div>
+      </div>
+
+      <div class="bloco">
+        <h2>Campanhas da Meta <small>investimento × vendas, ligadas pelo utm_id</small></h2>
+        <div class="rolagem" id="t-meta-camp"></div>
+      </div>
+      <div class="bloco">
+        <h2>Anúncios da Meta <small>ligados pelo nome do anúncio (utm_content)</small></h2>
+        <div class="rolagem" id="t-meta-anun"></div>
+      </div>
+
+      <div class="grade-3 linha-blocos">
+        <div class="bloco"><h2>De onde vieram <small>canal</small></h2><div id="t-canal"></div></div>
+        <div class="bloco"><h2>Forma de pagamento</h2><div id="t-metodo"></div></div>
+        <div class="bloco"><h2>Por produto</h2><div id="t-produto"></div></div>
+      </div>
+      <div class="grade-2 linha-blocos">
+        <div class="bloco"><h2>Campanhas que mais venderam <small>utm_campaign</small></h2><div id="t-campanha"></div></div>
+        <div class="bloco"><h2>Criativos que mais venderam <small>utm_content</small></h2><div id="t-criativo"></div></div>
+      </div>
+
+      <div class="bloco">
+        <h2>UTMs não reconhecidas <small>caíram em orgânico</small></h2><div id="t-utms"></div>
+      </div>
+
+      <div class="bloco">
+        <h2>Últimas transações <small>até 100 do período</small></h2>
+        <div class="rolagem" id="t-ultimas"></div>
+      </div>
+    </div>
+
+    <!-- ======== ABA CONFERÊNCIA ======== -->
+    <div id="aba-conferencia" class="hidden">
+      <div class="bloco">
+        <h2>Conferir o banco com a Greenn</h2>
+        <ol class="passos">
+          <li>Escolha o período lá em cima.</li>
+          <li>Na Greenn, exporte as vendas desse mesmo período em CSV.</li>
+          <li>Envie o arquivo aqui, confira se as colunas foram reconhecidas e clique em <b>Comparar</b>.</li>
+        </ol>
+        <input type="file" id="arquivo-csv" accept=".csv,text/csv">
+        <div id="box-mapa" class="hidden">
+          <div class="mapa" id="mapa"></div>
+          <button class="btn sec" id="btn-comparar">Comparar</button>
+        </div>
+        <div id="resultado-conf"></div>
+      </div>
+      <div class="alerta aviso">
+        <b>Diferenças que são normais (não é erro):</b>
+        <ul>
+          <li>Juros de parcelamento: a Greenn pode somar no total, o dashboard usa o preço do produto.</li>
+          <li>Vendas em outra moeda: o filtro em real da Greenn esconde essas vendas.</li>
+          <li>Vendas de teste e as que estão na tabela <code>ignorar_ids</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO — cole aqui os dados do seu projeto Supabase
+   (Supabase → Project Settings → API)
+   A "anon key" pode ficar pública: o banco só mostra dados pra admin logado.
+   NUNCA cole aqui a "service_role key".
+   ===================================================================== */
+const SUPABASE_URL = "https://capqkljuzqgbuqsqbmwn.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_X_SU5aITsJg2mq2XWgjzOw_8uLd-Qpg";   // chave pública (publishable)
+/* ===================================================================== */
+
+const MODO_DEMO = SUPABASE_URL.startsWith("COLE_AQUI");
+const FUNCAO_URL = SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/greenn-webhook";
+const sb = MODO_DEMO ? null : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const brl = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brlCurto = (v) => {
+  const n = Number(v || 0);
+  if (Math.abs(n) >= 1e6) return "R$ " + (n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi";
+  if (Math.abs(n) >= 1e3) return "R$ " + (n / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil";
+  return "R$ " + n.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+};
+const int = (v) => Number(v || 0).toLocaleString("pt-BR");
+const NOME_CANAL = { pago: "Tráfego pago", recuperacao: "Recuperação / comercial", organico: "Orgânico" };
+
+// ---------- datas sempre em horário de Brasília ----------
+const hojeBR = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+function somaDias(iso, n) { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+const fmtDia = (iso) => iso ? iso.slice(8, 10) + "/" + iso.slice(5, 7) : "";
+const fmtDiaAno = (iso) => iso ? fmtDia(iso) + "/" + iso.slice(0, 4) : "";
+const fmtHora = (ts) => ts ? new Date(ts).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "–";
+
+let periodo = { ini: null, fim: null, chave: "mes" };
+function definirPeriodo(chave) {
+  const h = hojeBR();
+  if (chave === "hoje") periodo = { ini: h, fim: h, chave };
+  else if (chave === "ontem") { const o = somaDias(h, -1); periodo = { ini: o, fim: o, chave }; }
+  else if (chave === "7d") periodo = { ini: somaDias(h, -6), fim: h, chave };
+  else if (chave === "mes") periodo = { ini: h.slice(0, 8) + "01", fim: h, chave };
+  $$(".chip[data-periodo]").forEach((b) => b.classList.toggle("ativo", b.dataset.periodo === chave));
+  $("#periodo-txt").textContent = periodo.ini === periodo.fim ? fmtDiaAno(periodo.ini) : `${fmtDiaAno(periodo.ini)} a ${fmtDiaAno(periodo.fim)}`;
+}
+
+// ---------- status → tipo (mesma regra do banco) ----------
+function tipoPorStatus(s) {
+  s = String(s || "").trim().toLowerCase();
+  if (["paid", "approved", "aprovada", "aprovado", "paga", "pago", "completed"].includes(s)) return "VENDA";
+  if (["refunded", "chargedback", "chargeback", "reembolsada", "reembolsado", "estornada"].includes(s)) return "REEMBOLSO";
+  return "PENDENTE";
+}
+
+/* =====================================================================
+   CARREGAR DADOS
+   ===================================================================== */
+let ultimaCarga = 0, carregando = false;
+async function carregar(automatico = false) {
+  if (carregando) return;
+  carregando = true;
+  if (!automatico) mostrarTodas = false;
+  $("#erro-geral").classList.add("hidden");
+  let resumo, ultimas;
+  try {
+    if (MODO_DEMO) ({ resumo, ultimas } = demo(periodo.ini, periodo.fim));
+    else {
+      const [r, u] = await Promise.all([
+        sb.rpc("dashboard_resumo", { p_inicio: periodo.ini, p_fim: periodo.fim }),
+        sb.from("vendas_painel")
+          .select("transaction_id,status,tipo,pago_em,data_venda,data_reembolso,produto_nome,is_bump,valor_brl,valor,moeda,canal,utm_source,utm_campaign,utm_content,metodo_pagamento,ignorada")
+          .or(`and(data_venda.gte.${periodo.ini},data_venda.lte.${periodo.fim}),and(data_reembolso.gte.${periodo.ini},data_reembolso.lte.${periodo.fim})`)
+          .order("pago_em", { ascending: false, nullsFirst: false })
+          .limit(100),
+      ]);
+      if (r.error) throw r.error;
+      if (u.error) throw u.error;
+      if (r.data == null) { carregando = false; mostrarErro("Seu usuário entrou, mas não tem permissão para ver as vendas. Peça para ser cadastrado na tabela perfis."); return; }
+      resumo = r.data; ultimas = u.data;
+    }
+  } catch (e) {
+    carregando = false;
+    mostrarErro("Não consegui carregar os dados: " + (e.message || e));
+    return;
+  }
+  carregando = false;
+  ultimaCarga = Date.now();
+  $("#atualizado").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }) + " · atualiza sozinho a cada 1 min";
+  desenhar(resumo, ultimas);
+}
+
+// ---------- atualização automática a cada 1 minuto ----------
+// Só roda com a aba visível e na Visão geral (não gasta nada com o navegador minimizado).
+function deveAtualizar() {
+  return !$("#app").classList.contains("hidden") && !$("#aba-geral").classList.contains("hidden")
+    && document.visibilityState === "visible";
+}
+setInterval(() => { if (deveAtualizar()) carregar(true); }, 60 * 1000);
+document.addEventListener("visibilitychange", () => {
+  if (deveAtualizar() && Date.now() - ultimaCarga > 60 * 1000) carregar(true);
+});
+function mostrarErro(t) { const el = $("#erro-geral"); el.textContent = t; el.classList.remove("hidden"); }
+
+/* =====================================================================
+   DESENHAR
+   ===================================================================== */
+function desenhar(r, ultimas) {
+  const c = r.cards;
+  $("#k-bruto").textContent = brl(c.bruto);
+  $("#k-liquido").textContent = brl(c.liquido);
+  $("#k-vendas").textContent = int(c.vendas);
+  $("#k-ticket").textContent = brl(c.ticket);
+  $("#k-reemb").textContent = brl(c.reemb_valor);
+  $("#k-reemb-sub").textContent = `${int(c.reemb_qtd)} reembolso${c.reemb_qtd == 1 ? "" : "s"} · ${Number(c.reemb_pct).toLocaleString("pt-BR")}% das vendas`;
+  $("#k-final").textContent = brl(c.bruto_menos_reemb);
+  // Meta
+  const temGasto = Number(c.investimento) > 0;
+  $("#k-invest").textContent = brl(c.investimento || 0);
+  $("#k-roas").textContent = c.roas_bruto != null ? Number(c.roas_bruto).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "–";
+  $("#k-roas-sub").textContent = c.roas_liquido != null ? `líquido de taxa e reembolsos: ${Number(c.roas_liquido).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "faturamento ÷ investimento";
+  $("#k-cpa").textContent = c.cpa != null ? brl(c.cpa) : "–";
+  const lucro = Number(c.lucro ?? (c.liquido - c.reemb_valor));
+  $("#k-lucro").textContent = brl(lucro);
+  $("#k-lucro").classList.toggle("pos", lucro > 0); $("#k-lucro").classList.toggle("neg", lucro < 0);
+  statusMeta(r.meta);
+  tabelaMeta("#t-meta-camp", r.meta_campanhas, "campanha", temGasto);
+  tabelaMeta("#t-meta-anun", r.meta_anuncios, "anúncio", temGasto);
+
+  // alertas
+  let al = "";
+  if (c.outra_moeda > 0) al += `<div class="alerta aviso"><b>${int(c.outra_moeda)} venda(s) em outra moeda</b> no período. Elas contam em "Vendas", mas ficam fora do faturamento em reais.</div>`;
+  $("#alertas").innerHTML = al;
+
+  const umDia = periodo.ini === periodo.fim && Array.isArray(r.por_hora);
+  $("#titulo-grafico").textContent = umDia ? "Faturamento por hora" : "Faturamento por dia";
+  grafico(umDia ? r.por_hora : r.diario);
+
+  tabela("#t-produto", r.por_produto, (x) => esc(x.nome) + (x.bump ? '<span class="tag bump">Order bump</span>' : '<span class="tag principal">Principal</span>'));
+  rosca("#t-canal", r.por_canal, (x) => NOME_CANAL[x.nome] || x.nome, (x) => COR_CANAL[x.nome] || COR_OUTRO);
+  rosca("#t-metodo", juntarMetodos(r.por_metodo), (x) => x.nome, (x) => COR_METODO[x.nome] || COR_OUTRO);
+  tabela("#t-campanha", r.por_campanha, (x) => esc(x.nome));
+  tabela("#t-criativo", r.por_criativo, (x) => esc(x.nome));
+  const serie = umDia ? r.por_hora : (r.diario || []);
+  mini("#sp-bruto", serie.map((d) => +d.vendas_valor), "#338ced");
+  mini("#sp-vendas", serie.map((d) => +d.vendas_qtd), "#63a4ff");
+  mini("#sp-reemb", serie.map((d) => +d.reemb_valor), "#e76624");
+  mini("#sp-gasto", umDia ? [] : (r.diario || []).map((d) => +(d.gasto || 0)), "#00a888");
+
+  const u = r.nao_reconhecidas || [];
+  $("#t-utms").innerHTML = u.length
+    ? `<table><thead><tr><th>source</th><th>medium</th><th>campaign</th><th class="r">Vendas</th></tr></thead><tbody>${u.map((x) =>
+        `<tr><td>${esc(x.source || "–")}</td><td>${esc(x.medium || "–")}</td><td class="nome-cel" title="${esc(x.campaign)}">${esc(x.campaign || "–")}</td><td class="r num">${int(x.qtd)}</td></tr>`).join("")}</tbody></table>
+       <p class="utm" style="margin:10px 0 0">Se alguma dessas é tráfego pago ou recuperação, cadastre a palavra na tabela <b>regras_canal</b> do Supabase e rode <b>select reclassificar();</b> no SQL Editor.</p>`
+    : `<div class="vazio">Tudo reconhecido. Nenhuma UTM fora das regras.</div>`;
+
+  const visiveis = mostrarTodas ? ultimas : ultimas.slice(0, 20);
+  $("#t-ultimas").innerHTML = ultimas.length
+    ? `<table><thead><tr><th>Quando</th><th>Produto</th><th>Status</th><th class="r">Valor</th><th>Pagamento</th><th>Canal</th><th>source / campaign / content</th></tr></thead><tbody>${visiveis.map((v) => `
+        <tr class="${v.ignorada ? "ignorada" : ""}" title="${v.ignorada ? "Ignorada (teste ou ignorar_ids)" : esc(v.transaction_id)}">
+          <td class="num" style="white-space:nowrap">${v.pago_em ? fmtHora(v.pago_em) : fmtDia(v.data_venda)}</td>
+          <td class="nome-cel">${esc(v.produto_nome || "–")}${v.is_bump ? '<span class="tag bump">Bump</span>' : ""}</td>
+          <td><span class="st ${esc(v.tipo)}">${{ VENDA: "Venda", REEMBOLSO: "Reembolso", PENDENTE: "Pendente" }[v.tipo] || esc(v.tipo)}</span></td>
+          <td class="r num">${v.moeda && v.moeda !== "BRL" ? esc(v.moeda) + " " + Number(v.valor || 0).toFixed(2) : brl(v.valor_brl)}</td>
+          <td>${esc(nomeMetodo(v.metodo_pagamento))}</td>
+          <td>${esc(NOME_CANAL[v.canal] || v.canal || "–")}</td>
+          <td class="utm">${esc(v.utm_source || "–")} / ${esc(v.utm_campaign || "–")} / ${esc(v.utm_content || "–")}</td>
+        </tr>`).join("")}</tbody></table>${ultimas.length > visiveis.length ? `<button class="chip" id="btn-mais" style="margin-top:10px">Mostrar todas (${ultimas.length})</button>` : ""}`
+    : `<div class="vazio">Nenhuma transação nesse período.</div>`;
+  const mais = $("#btn-mais");
+  if (mais) mais.addEventListener("click", () => { mostrarTodas = true; desenhar(r, ultimas); });
+}
+let mostrarTodas = false;
+
+// "PIX" e "pix" viram uma fatia só
+function juntarMetodos(lista) {
+  const m = new Map();
+  (lista || []).forEach((x) => { const k = nomeMetodo(x.nome === "(não informado)" ? null : x.nome); const k2 = k === "–" ? "Não informado" : k;
+    const o = m.get(k2) || { nome: k2, qtd: 0, valor: 0, reemb: 0 }; o.qtd += Number(x.qtd || 0); o.valor += Number(x.valor || 0); o.reemb += Number(x.reemb || 0); m.set(k2, o); });
+  return [...m.values()].sort((a, b) => b.valor - a.valor);
+}
+
+function nomeMetodo(m) {
+  if (!m) return "–";
+  const k = String(m).toLowerCase();
+  if (k.includes("pix")) return "Pix";
+  if (k.includes("credit") || k.includes("cart")) return "Cartão de crédito";
+  if (k.includes("bolet") || k.includes("bank_slip")) return "Boleto";
+  if (k.includes("two") || k.includes("dois")) return "Dois cartões";
+  return m;
+}
+
+/* ---------- cores fixas por categoria (a cor segue o canal, não a posição) ---------- */
+const COR_CANAL = { pago: "#338ced", recuperacao: "#00a888", organico: "#d28e05" };
+const COR_METODO = { "Pix": "#00a888", "Cartão de crédito": "#338ced", "Boleto": "#d28e05", "Dois cartões": "#63a4ff" };
+const COR_OUTRO = "#5b6f96";
+
+/* ---------- Meta: status, botão e tabelas ---------- */
+function statusMeta(m) {
+  const el = $("#meta-status"); if (!el) return;
+  if (!m || !m.conectada) { el.textContent = "Meta Ads ainda não conectada: falta cadastrar a conta de anúncios e o token."; return; }
+  const quando = m.ultima_sync ? new Date(m.ultima_sync).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : null;
+  el.textContent = (quando ? `Dados da Meta de ${quando} · atualiza sozinho de hora em hora` : "Meta conectada, aguardando a primeira busca")
+    + (m.ultimo_erro ? ` · último erro: ${m.ultimo_erro}` : "");
+}
+const fmtRoas = (v) => v == null ? "–" : Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const classeRoas = (v) => v == null ? "sem" : v >= 2 ? "bom" : v >= 1 ? "medio" : "ruim";
+function tabelaMeta(sel, linhas, rotulo, temGasto) {
+  linhas = linhas || [];
+  if (!linhas.length) { $(sel).innerHTML = `<div class="vazio">${temGasto ? "Sem dados nesse período." : "Os dados aparecem aqui depois que a Meta for conectada."}</div>`; return; }
+  $(sel).innerHTML = `<table><thead><tr><th>${rotulo === "campanha" ? "Campanha" : "Anúncio"}</th><th class="r">Investimento</th><th class="r">Vendas</th><th class="r">Faturamento</th><th class="r">ROAS</th><th class="r">Custo/venda</th><th class="r">Cliques</th></tr></thead><tbody>${linhas.map((x) => `
+    <tr><td class="nome-cel" title="${esc(x.nome)}">${esc(x.nome || "–")}</td>
+    <td class="r num">${brl(x.gasto)}</td><td class="r num">${int(x.qtd)}${Number(x.reemb) ? ` <small class="utm">(${int(x.reemb)} reemb.)</small>` : ""}</td>
+    <td class="r num">${brl(x.valor)}</td><td class="r"><span class="roas ${classeRoas(x.roas)}">${fmtRoas(x.roas)}</span></td>
+    <td class="r num">${x.cpa != null ? brl(x.cpa) : "–"}</td><td class="r num">${int(x.cliques)}</td></tr>`).join("")}</tbody></table>`;
+}
+async function atualizarMeta() {
+  const btn = $("#btn-meta"); if (!btn) return;
+  if (MODO_DEMO) { btn.textContent = "Demonstração: nada é buscado"; return; }
+  btn.disabled = true; btn.textContent = "Buscando na Meta...";
+  try {
+    const { data: s } = await sb.auth.getSession();
+    const resp = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/meta-sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + s.session.access_token },
+      body: JSON.stringify({ dias: 90 }),
+    });
+    const j = await resp.json();
+    if (!resp.ok) throw new Error(j.erro || resp.status);
+    btn.textContent = `Pronto: ${int(j.linhas)} linhas`;
+    carregar(true);
+  } catch (e) {
+    btn.textContent = "Tentar de novo";
+    mostrarErro("Meta: " + (e.message || e));
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => (btn.textContent = "Atualizar Meta agora"), 5000);
+  }
+}
+$("#btn-meta").addEventListener("click", atualizarMeta);
+
+/* ---------- rosca (donut) ---------- */
+function rosca(sel, linhas, nomeDe, corDe) {
+  linhas = (linhas || []).filter((x) => Number(x.valor) > 0 || Number(x.qtd) > 0);
+  if (!linhas.length) { $(sel).innerHTML = `<div class="vazio">Sem vendas no período.</div>`; return; }
+  const total = linhas.reduce((s, x) => s + (Number(x.valor) || 0), 0) || 1;
+  const R = 58, C = 2 * Math.PI * R, gap = linhas.length > 1 ? 3 : 0;
+  let off = 0, arcos = "";
+  linhas.forEach((x) => {
+    const frac = (Number(x.valor) || 0) / total, len = Math.max(0, frac * C - gap);
+    arcos += `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${corDe(x)}" stroke-width="20" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${esc(nomeDe(x))}: ${brl(x.valor)}</title></circle>`;
+    off += frac * C;
+  });
+  const qtd = linhas.reduce((s, x) => s + Number(x.qtd || 0), 0);
+  $(sel).innerHTML = `<div class="donut">
+    <svg viewBox="0 0 160 160" role="img" aria-label="Distribuição do faturamento">
+      <circle cx="80" cy="80" r="${R}" fill="none" stroke="#0a1a33" stroke-width="20"/>${arcos}
+      <text x="80" y="76" text-anchor="middle" font-size="17" font-weight="750" fill="#fff">${esc(brlCurto(total))}</text>
+      <text x="80" y="95" text-anchor="middle" font-size="11" fill="#a3b5d9">${int(qtd)} venda${qtd == 1 ? "" : "s"}</text>
+    </svg>
+    <ul>${linhas.map((x) => `<li><i style="background:${corDe(x)}"></i><span>${esc(nomeDe(x))}<span class="p">${int(x.qtd)} venda${x.qtd == 1 ? "" : "s"} · ${Math.round(100 * (Number(x.valor) || 0) / total)}%</span></span><b class="num">${brl(x.valor)}</b></li>`).join("")}</ul>
+  </div>`;
+}
+
+/* ---------- barras horizontais ---------- */
+function tabela(sel, linhas, nomeHtml) {
+  linhas = linhas || [];
+  if (!linhas.length) { $(sel).innerHTML = `<div class="vazio">Sem vendas no período.</div>`; return; }
+  const max = Math.max(...linhas.map((x) => Number(x.valor) || 0), 1);
+  $(sel).innerHTML = `<div class="hbar">${linhas.slice(0, 12).map((x) => `
+    <div class="lin" title="${esc(x.nome)}">
+      <div class="nm">${nomeHtml(x)}</div>
+      <div class="vl num">${brl(x.valor)}<small>${int(x.qtd)} venda${x.qtd == 1 ? "" : "s"}${Number(x.reemb) ? ` · ${int(x.reemb)} reemb.` : ""}</small></div>
+      <div class="tr"><div style="width:${Math.max(2, 100 * (Number(x.valor) || 0) / max).toFixed(1)}%"></div></div>
+    </div>`).join("")}</div>`;
+}
+
+/* ---------- minigráfico dos cards ---------- */
+function mini(sel, valores, cor) {
+  const el = $(sel); if (!el) return;
+  const W = 200, H = 30, n = valores.length;
+  if (n < 2) { el.innerHTML = ""; return; }
+  const max = Math.max(...valores, 1);
+  const pts = valores.map((v, i) => [(i / (n - 1)) * W, H - 3 - (v / max) * (H - 6)]);
+  const linha = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  el.innerHTML = `<path d="${linha} L${W},${H} L0,${H} Z" fill="${cor}" opacity=".16"/><path d="${linha}" fill="none" stroke="${cor}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+}
+
+/* ---------- gráfico diário: área (vendas) + barras (reembolsos) ---------- */
+let ultimoDiario = [];
+const rotulo = (d) => d.hora != null ? String(d.hora).padStart(2, "0") + "h" : fmtDia(d.dia);
+function grafico(dados) {
+  ultimoDiario = dados || [];
+  const box = $("#grafico");
+  const W = box.clientWidth || 600, H = box.clientHeight || 290;
+  const m = { t: 14, r: 10, b: 28, l: 66 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const n = ultimoDiario.length;
+  if (!n) { box.innerHTML = ""; return; }
+  const maxV = Math.max(...ultimoDiario.map((d) => Math.max(+d.vendas_valor, +d.reemb_valor, +(d.gasto || 0))), 1);
+  const temGastoSerie = ultimoDiario.some((d) => +(d.gasto || 0) > 0);
+  const ordem = Math.pow(10, Math.floor(Math.log10(maxV)));
+  const topo = [1, 2, 2.5, 5, 10].map((f) => f * ordem).find((v) => v >= maxV) || maxV;
+  const y = (v) => m.t + ih - (v / topo) * ih;
+  const col = iw / n;
+  const cx = (i) => m.l + col * i + col / 2;
+  const bw = Math.max(2, Math.min(14, col * 0.35));
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Faturamento por dia">
+    <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#338ced" stop-opacity=".45"/><stop offset="1" stop-color="#338ced" stop-opacity="0"/></linearGradient></defs>`;
+  for (let i = 0; i <= 4; i++) {
+    const v = (topo / 4) * i, yy = y(v);
+    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="${i ? "#152a4c" : "#24406e"}"/>`;
+    s += `<text x="${m.l - 10}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#6c82ad">${brlCurto(v)}</text>`;
+  }
+  // reembolsos: barras laranja
+  ultimoDiario.forEach((d, i) => {
+    const v = +d.reemb_valor; if (v <= 0) return;
+    const top = y(v), h = m.t + ih - top, r = Math.min(4, bw / 2, h);
+    const x = cx(i) - bw / 2;
+    s += `<path fill="var(--series-reemb)" d="M${x},${m.t + ih} V${top + r} Q${x},${top} ${x + r},${top} H${x + bw - r} Q${x + bw},${top} ${x + bw},${top + r} V${m.t + ih} Z"/>`;
+  });
+  // vendas: área + linha
+  const pts = ultimoDiario.map((d, i) => [cx(i), y(+d.vendas_valor)]);
+  if (n === 1) {
+    s += `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="6" fill="#338ced" stroke="#0c1a33" stroke-width="2"/>`;
+  } else {
+    const linha = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    s += `<path d="${linha} L${pts[n - 1][0]},${m.t + ih} L${pts[0][0]},${m.t + ih} Z" fill="url(#gArea)"/>`;
+    s += `<path d="${linha}" fill="none" stroke="#4fa0ff" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (n <= 31) pts.forEach((p) => (s += `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#4fa0ff" stroke="#0c1a33" stroke-width="1.5"/>`));
+  }
+  const cada = Math.ceil(n / Math.max(1, Math.floor(iw / 48)));
+  ultimoDiario.forEach((d, i) => {
+    if (i % cada === 0) s += `<text x="${cx(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6c82ad">${rotulo(d)}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="${m.l + col * i}" y="${m.t}" width="${col}" height="${ih}" fill="transparent"/>`;
+  });
+  // investimento: linha tracejada verde-água
+  if (temGastoSerie && n > 1) {
+    const g = ultimoDiario.map((d, i) => (i ? "L" : "M") + cx(i).toFixed(1) + "," + y(+(d.gasto || 0)).toFixed(1)).join(" ");
+    s += `<path d="${g}" fill="none" stroke="#00a888" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
+  }
+  s += `<line id="guia" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="#3d5f99" stroke-dasharray="3 3" visibility="hidden"/>
+        <circle id="ponto" r="6" fill="#4fa0ff" stroke="#fff" stroke-width="2" visibility="hidden"/></svg><div class="tip hidden" id="tip"></div>`;
+  box.innerHTML = s;
+
+  const tip = $("#tip"), guia = $("#guia"), ponto = $("#ponto");
+  box.querySelectorAll(".hit").forEach((el) => {
+    el.addEventListener("mouseenter", () => {
+      const i = +el.dataset.i, d = ultimoDiario[i], x = cx(i);
+      guia.setAttribute("x1", x); guia.setAttribute("x2", x); guia.setAttribute("visibility", "visible");
+      ponto.setAttribute("cx", x); ponto.setAttribute("cy", y(+d.vendas_valor)); ponto.setAttribute("visibility", "visible");
+      tip.innerHTML = `<b>${d.hora != null ? `${fmtDiaAno(periodo.ini)} · das ${String(d.hora).padStart(2, "0")}h às ${String(d.hora).padStart(2, "0")}h59` : fmtDiaAno(d.dia)}</b><div><i style="background:var(--series-vendas)"></i>Vendas: ${brl(d.vendas_valor)} (${int(d.vendas_qtd)})</div>${d.gasto != null ? `<div><i style="background:#00a888"></i>Investimento: ${brl(d.gasto)}${+d.gasto > 0 ? ` · ROAS ${fmtRoas(+d.vendas_valor / +d.gasto)}` : ""}</div>` : ""}<div><i style="background:var(--series-reemb)"></i>Reembolsos: ${brl(d.reemb_valor)} (${int(d.reemb_qtd)})</div>`;
+      tip.classList.remove("hidden");
+      const px = (x / W) * box.clientWidth;
+      tip.style.left = Math.min(Math.max(px, 110), box.clientWidth - 110) + "px";
+      tip.style.top = (m.t + 4) + "px";
+    });
+  });
+  box.querySelector("svg").addEventListener("mouseleave", () => { tip.classList.add("hidden"); guia.setAttribute("visibility", "hidden"); ponto.setAttribute("visibility", "hidden"); });
+}
+let tResize; window.addEventListener("resize", () => { clearTimeout(tResize); tResize = setTimeout(() => grafico(ultimoDiario), 150); });
+
+/* =====================================================================
+   CONFERÊNCIA (CSV da Greenn × banco)
+   ===================================================================== */
+let csv = { cab: [], linhas: [] };
+const CAMPOS = [
+  { k: "transaction_id", rot: "ID da venda (obrigatório)", pistas: ["id da venda", "id venda", "transação", "transacao", "transaction", "código da venda", "codigo da venda", "id"] },
+  { k: "status", rot: "Status", pistas: ["status", "situação", "situacao"] },
+  { k: "paid_at", rot: "Data de pagamento", pistas: ["data de pagamento", "pago em", "paid", "data aprovação", "data aprovacao", "data da venda", "data"] },
+  { k: "refunded_at", rot: "Data do reembolso", pistas: ["reembolso", "refund", "estorno"] },
+  { k: "amount", rot: "Valor do produto", pistas: ["valor do produto", "preço", "preco", "valor", "amount"] },
+  { k: "product_name", rot: "Nome do produto", pistas: ["produto", "product", "nome do produto"] },
+  { k: "product_id", rot: "ID do produto", pistas: ["id do produto", "product_id", "id produto"] },
+  { k: "payment_method", rot: "Forma de pagamento", pistas: ["método", "metodo", "forma de pagamento", "pagamento", "method"] },
+  { k: "currency", rot: "Moeda", pistas: ["moeda", "currency"] },
+  { k: "utm_source", rot: "utm_source", pistas: ["utm_source"] },
+  { k: "utm_medium", rot: "utm_medium", pistas: ["utm_medium"] },
+  { k: "utm_campaign", rot: "utm_campaign", pistas: ["utm_campaign"] },
+  { k: "utm_content", rot: "utm_content", pistas: ["utm_content"] },
+];
+
+function lerCSV(texto) {
+  texto = texto.replace(/^﻿/, "");
+  const prim = texto.split(/\r?\n/)[0] || "";
+  const sep = (prim.match(/;/g) || []).length > (prim.match(/,/g) || []).length ? ";" : ",";
+  const linhas = []; let campo = "", linha = [], aspas = false;
+  for (let i = 0; i < texto.length; i++) {
+    const ch = texto[i];
+    if (aspas) {
+      if (ch === '"' && texto[i + 1] === '"') { campo += '"'; i++; }
+      else if (ch === '"') aspas = false;
+      else campo += ch;
+    } else if (ch === '"') aspas = true;
+    else if (ch === sep) { linha.push(campo); campo = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && texto[i + 1] === "\n") i++;
+      linha.push(campo); campo = "";
+      if (linha.some((c) => c.trim() !== "")) linhas.push(linha);
+      linha = [];
+    } else campo += ch;
+  }
+  linha.push(campo); if (linha.some((c) => c.trim() !== "")) linhas.push(linha);
+  return { cab: (linhas.shift() || []).map((c) => c.trim()), linhas };
+}
+
+function adivinhar(cab, pistas, usados) {
+  const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  for (const p of pistas) {
+    const i = cab.findIndex((c, idx) => !usados.has(idx) && norm(c) === norm(p));
+    if (i >= 0) return i;
+  }
+  for (const p of pistas) {
+    const i = cab.findIndex((c, idx) => !usados.has(idx) && norm(c).includes(norm(p)));
+    if (i >= 0) return i;
+  }
+  return -1;
+}
+
+$("#arquivo-csv").addEventListener("change", async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  csv = lerCSV(await f.text());
+  const usados = new Set();
+  $("#mapa").innerHTML = CAMPOS.map((c) => {
+    const i = adivinhar(csv.cab, c.pistas, usados); if (i >= 0) usados.add(i);
+    return `<div><label>${esc(c.rot)}</label><select data-campo="${c.k}"><option value="-1">— não tem —</option>${csv.cab.map((h, j) => `<option value="${j}" ${j === i ? "selected" : ""}>${esc(h)}</option>`).join("")}</select></div>`;
+  }).join("");
+  $("#box-mapa").classList.remove("hidden");
+  $("#resultado-conf").innerHTML = `<p class="utm">${int(csv.linhas.length)} linhas lidas. Confira as colunas acima.</p>`;
+});
+
+function linhasMapeadas() {
+  const mapa = {};
+  $$("#mapa select").forEach((s) => (mapa[s.dataset.campo] = +s.value));
+  if (mapa.transaction_id < 0) throw new Error("Escolha a coluna do ID da venda.");
+  return csv.linhas.map((l) => {
+    const o = {};
+    for (const [k, i] of Object.entries(mapa)) if (i >= 0 && l[i] != null && String(l[i]).trim() !== "") o[k] = String(l[i]).trim();
+    return o;
+  }).filter((o) => o.transaction_id);
+}
+
+function diaDe(texto) {
+  if (!texto) return null;
+  let m = String(texto).match(/^(\d{2})\/(\d{2})\/(\d{4})/); if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+  m = String(texto).match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return m[0];
+  return null;
+}
+function valorNum(v) {
+  if (v == null) return 0;
+  let s = String(v).replace(/[^\d,.\-]/g, "");
+  if (s.includes(",") && s.lastIndexOf(",") > s.lastIndexOf(".")) s = s.replace(/\./g, "").replace(",", ".");
+  else s = s.replace(/,/g, "");
+  return parseFloat(s) || 0;
+}
+
+let paraReprocessar = [];
+$("#btn-comparar").addEventListener("click", async () => {
+  const out = $("#resultado-conf");
+  try {
+    let linhas = linhasMapeadas();
+    // mantém só o período escolhido (se tiver data)
+    linhas = linhas.filter((o) => { const d = diaDe(o.paid_at); return !d || (d >= periodo.ini && d <= periodo.fim); });
+    let banco;
+    if (MODO_DEMO) banco = demo(periodo.ini, periodo.fim).lista.map((v) => ({ id: v.transaction_id, tipo: v.tipo, valor: v.valor_brl, data: v.data_venda }));
+    else {
+      const { data, error } = await sb.rpc("ids_periodo", { p_inicio: periodo.ini, p_fim: periodo.fim });
+      if (error) throw error;
+      banco = data || [];
+    }
+    const mapaBanco = new Map(banco.map((b) => [String(b.id), b]));
+    const faltando = [], divergente = [];
+    let somaGreenn = 0;
+    for (const o of linhas) {
+      const tipoG = tipoPorStatus(o.status || "paid");
+      if (tipoG !== "PENDENTE") somaGreenn += tipoG === "VENDA" || tipoG === "REEMBOLSO" ? valorNum(o.amount) : 0;
+      const b = mapaBanco.get(String(o.transaction_id));
+      if (!b) { if (tipoG !== "PENDENTE") faltando.push(o); }
+      else if (b.tipo !== tipoG && !(b.tipo === "REEMBOLSO" && tipoG === "VENDA")) divergente.push({ o, b, tipoG });
+    }
+    const somaBanco = banco.filter((b) => b.tipo !== "PENDENTE" && b.data >= periodo.ini && b.data <= periodo.fim).reduce((s, b) => s + Number(b.valor || 0), 0);
+    paraReprocessar = [...faltando, ...divergente.map((d) => d.o)];
+
+    out.innerHTML = `
+      <div class="resumo-conf">
+        <div><b class="num">${int(linhas.length)}</b><span>linhas no CSV (período)</span></div>
+        <div><b class="num">${int(faltando.length)}</b><span>faltando no banco</span></div>
+        <div><b class="num">${int(divergente.length)}</b><span>com status diferente</span></div>
+        <div><b class="num">${brl(somaGreenn - somaBanco)}</b><span>diferença de valor (Greenn − banco)</span></div>
+      </div>
+      ${faltando.length + divergente.length === 0 ? `<div class="alerta okk">Banco e Greenn batem nesse período.</div>` : `
+      <div class="rolagem"><table><thead><tr><th>ID</th><th>Problema</th><th>Status Greenn</th><th>Data</th><th class="r">Valor</th></tr></thead><tbody>
+        ${faltando.map((o) => `<tr><td>${esc(o.transaction_id)}</td><td>Faltando</td><td>${esc(o.status || "–")}</td><td>${esc(o.paid_at || "–")}</td><td class="r num">${brl(valorNum(o.amount))}</td></tr>`).join("")}
+        ${divergente.map((d) => `<tr><td>${esc(d.o.transaction_id)}</td><td>Banco diz ${esc(d.b.tipo)}</td><td>${esc(d.o.status || "–")}</td><td>${esc(d.o.paid_at || "–")}</td><td class="r num">${brl(valorNum(d.o.amount))}</td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="utm">O reprocessamento grava essas vendas usando a data real de pagamento do CSV. As que já existem no banco só têm o status atualizado (UTMs e valores guardados são mantidos).</p>
+      <button class="btn" id="btn-reprocessar">Reprocessar ${int(paraReprocessar.length)} venda(s)</button>`}`;
+    const btn = $("#btn-reprocessar"); if (btn) btn.addEventListener("click", reprocessar);
+  } catch (e) {
+    out.innerHTML = `<div class="alerta erro">${esc(e.message || e)}</div>`;
+  }
+});
+
+async function reprocessar() {
+  const btn = $("#btn-reprocessar"); btn.disabled = true; btn.textContent = "Reprocessando...";
+  if (MODO_DEMO) { btn.textContent = "No modo demonstração nada é gravado."; return; }
+  try {
+    const { data: s } = await sb.auth.getSession();
+    let ok = 0, erros = 0;
+    for (let i = 0; i < paraReprocessar.length; i += 200) {
+      const lote = paraReprocessar.slice(i, i + 200);
+      const resp = await fetch(FUNCAO_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + s.session.access_token },
+        body: JSON.stringify({ modo: "reprocessar", vendas: lote }),
+      });
+      const j = await resp.json();
+      if (!resp.ok) throw new Error(j.erro || resp.status);
+      j.resultados.forEach((r) => (r.erro ? erros++ : ok++));
+    }
+    btn.textContent = `Pronto: ${ok} gravada(s)${erros ? `, ${erros} com erro (veja a tabela webhook_erros)` : ""}.`;
+    carregar();
+  } catch (e) {
+    btn.disabled = false; btn.textContent = "Tentar de novo";
+    $("#resultado-conf").insertAdjacentHTML("beforeend", `<div class="alerta erro">Erro: ${esc(e.message || e)}</div>`);
+  }
+}
+
+/* =====================================================================
+   LOGIN E NAVEGAÇÃO
+   ===================================================================== */
+function mostrarApp(email) {
+  $("#tela-login").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  $("#email-logado").textContent = email || "";
+  carregar();
+}
+function mostrarLogin() {
+  $("#app").classList.add("hidden");
+  $("#tela-login").classList.remove("hidden");
+}
+
+$("#form-login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = $("#btn-entrar"); btn.disabled = true; $("#erro-login").textContent = "";
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#senha").value });
+  btn.disabled = false;
+  if (error) { $("#erro-login").textContent = "E-mail ou senha incorretos."; return; }
+  mostrarApp(data.user.email);
+});
+$("#btn-sair").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); location.reload(); });
+
+$$(".chip[data-periodo]").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.periodo === "custom") {
+    $("#box-custom").classList.remove("hidden");
+    $$(".chip[data-periodo]").forEach((x) => x.classList.toggle("ativo", x === b));
+    $("#data-ini").value = periodo.ini; $("#data-fim").value = periodo.fim;
+    return;
+  }
+  $("#box-custom").classList.add("hidden");
+  definirPeriodo(b.dataset.periodo); carregar();
+}));
+$("#aplicar-custom").addEventListener("click", () => {
+  let a = $("#data-ini").value, z = $("#data-fim").value; if (!a || !z) return;
+  if (a > z) [a, z] = [z, a];
+  periodo = { ini: a, fim: z, chave: "custom" };
+  $("#periodo-txt").textContent = `${fmtDiaAno(a)} a ${fmtDiaAno(z)}`;
+  carregar();
+});
+$$(".tab").forEach((t) => t.addEventListener("click", () => {
+  $$(".tab").forEach((x) => x.classList.toggle("ativo", x === t));
+  $("#aba-geral").classList.toggle("hidden", t.dataset.aba !== "geral");
+  $("#aba-conferencia").classList.toggle("hidden", t.dataset.aba !== "conferencia");
+  if (t.dataset.aba === "geral") grafico(ultimoDiario);
+}));
+
+/* =====================================================================
+   MODO DEMONSTRAÇÃO (só aparece antes de configurar o Supabase)
+   ===================================================================== */
+function demo(ini, fim) {
+  let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  const camps = [["facebook", "cpc", "edita_frio_v1", "video_dor"], ["facebook", "cpc", "edita_remarketing", "carrossel_prova"], ["ig", "paid", "edita_frio_v2", "video_bastidor"],
+    ["instagram", "bio", null, null], ["whatsapp", "recuperacao", "carrinho", null], [null, null, null, null], ["tiktok", "video", "teste_tt", "ugc1"]];
+  const metodos = ["PIX", "CREDIT_CARD", "CREDIT_CARD", "PIX", "BOLETO"];
+  const lista = [];
+  let d = somaDias(hojeBR(), -60), id = 100000;
+  while (d <= hojeBR()) {
+    const n = 4 + Math.floor(rnd() * 14);
+    for (let i = 0; i < n; i++) {
+      const c = camps[Math.floor(rnd() * camps.length)], bump = rnd() < 0.3;
+      const ref = rnd() < 0.07, hora = String(8 + Math.floor(rnd() * 15)).padStart(2, "0");
+      const reembDia = ref ? somaDias(d, 1 + Math.floor(rnd() * 6)) : null;
+      const base = { transaction_id: String(id++), tipo: ref && reembDia <= hojeBR() ? "REEMBOLSO" : "VENDA", data_venda: d, pago_em: `${d}T${hojeBR() === d ? "08" : hora}:${String(Math.floor(rnd() * 59)).padStart(2, "0")}:00-03:00`,
+        data_reembolso: ref && reembDia <= hojeBR() ? reembDia : null, produto_nome: "Edita IA", is_bump: false, valor_brl: 37, valor: 37, moeda: "BRL",
+        metodo_pagamento: metodos[Math.floor(rnd() * metodos.length)], utm_source: c[0], utm_medium: c[1], utm_campaign: c[2], utm_content: c[3], ignorada: false };
+      base.canal = /facebook|^ig$|cpc|paid/.test([c[0], c[1]].join(" ")) ? "pago" : /whatsapp|recupera/.test([c[0], c[1]].join(" ")) ? "recuperacao" : "organico";
+      lista.push(base);
+      if (bump) lista.push({ ...base, transaction_id: String(id++), produto_nome: "Pack de Prompts (bump)", is_bump: true, valor_brl: 17, valor: 17, tipo: "VENDA", data_reembolso: null });
+    }
+    d = somaDias(d, 1);
+  }
+  const P = lista.filter((v) => v.data_venda >= ini && v.data_venda <= fim);
+  const R = lista.filter((v) => v.tipo === "REEMBOLSO" && v.data_reembolso >= ini && v.data_reembolso <= fim);
+  const soma = (a) => a.reduce((s, v) => s + v.valor_brl, 0);
+  const agrupar = (f, lim = 30) => { const m = new Map(); P.forEach((v) => { const k = f(v); const o = m.get(k) || { nome: k, qtd: 0, valor: 0, reemb: 0 }; o.qtd++; o.valor += v.valor_brl; if (v.tipo === "REEMBOLSO") o.reemb++; m.set(k, o); }); return [...m.values()].sort((a, b) => b.valor - a.valor).slice(0, lim); };
+  const dias = []; for (let x = ini; x <= fim; x = somaDias(x, 1)) {
+    const pv = P.filter((v) => v.data_venda === x), rv = R.filter((v) => v.data_reembolso === x);
+    dias.push({ dia: x, vendas_qtd: pv.length, vendas_valor: soma(pv), reemb_qtd: rv.length, reemb_valor: soma(rv), gasto: Math.round(soma(pv) * (0.35 + rnd() * 0.2)) });
+  }
+  const horas = [];
+  if (ini === fim) for (let h = 0; h < 24; h++) {
+    const hh = String(h).padStart(2, "0");
+    const pv = P.filter((v) => v.pago_em.slice(11, 13) === hh);
+    horas.push({ hora: h, vendas_qtd: pv.length, vendas_valor: soma(pv), reemb_qtd: 0, reemb_valor: 0 });
+  }
+  const bruto = soma(P);
+  const produtos = agrupar((v) => v.produto_nome); produtos.forEach((p) => (p.bump = p.nome.includes("bump")));
+  const invest = dias.reduce((a, d) => a + d.gasto, 0);
+  const campMeta = [["EDITA | FRIO | ABO", 0.42], ["EDITA | REMARKETING", 0.18], ["EDITA | FRIO | CBO", 0.30], ["EDITA | TESTE CRIATIVOS", 0.10]].map(([nome, f], i) => {
+    const gasto = Math.round(invest * f), qtd = Math.round(P.filter((v) => v.canal === "pago").length * [0.4, 0.3, 0.22, 0.08][i]);
+    return { nome, gasto, qtd, valor: qtd * 37, reemb: i === 0 ? 2 : 0, cliques: Math.round(gasto / 0.9), roas: gasto ? +(qtd * 37 / gasto).toFixed(2) : null, cpa: qtd ? +(gasto / qtd).toFixed(2) : null };
+  });
+  const anunMeta = ["video_dor", "video_bastidor", "carrossel_prova", "estatico_preco", "ugc1"].map((nome, i) => {
+    const gasto = Math.round(invest * [0.3, 0.25, 0.2, 0.15, 0.1][i]), qtd = Math.round(P.filter((v) => v.canal === "pago").length * [0.33, 0.3, 0.2, 0.05, 0.12][i]);
+    return { nome, gasto, qtd, valor: qtd * 37, cliques: Math.round(gasto / 0.8), roas: gasto ? +(qtd * 37 / gasto).toFixed(2) : null, cpa: qtd ? +(gasto / qtd).toFixed(2) : null };
+  });
+  const resumo = {
+    meta: { conectada: true, ultima_sync: new Date().toISOString(), ultimo_erro: null },
+    meta_campanhas: campMeta, meta_anuncios: anunMeta,
+    cards: { bruto, liquido: Math.round(bruto * 0.9 * 100) / 100, vendas: P.length, ticket: P.length ? bruto / P.length : 0,
+      reemb_qtd: R.length, reemb_valor: soma(R), reemb_pct: P.length ? Math.round(1000 * R.length / P.length) / 10 : 0, bruto_menos_reemb: bruto - soma(R), outra_moeda: 0,
+      investimento: invest, roas_bruto: invest ? +(bruto / invest).toFixed(2) : null, roas_liquido: invest ? +((bruto * 0.9 - soma(R) * 0.9) / invest).toFixed(2) : null,
+      cpa: P.length && invest ? +(invest / P.length).toFixed(2) : null, lucro: bruto * 0.9 - soma(R) * 0.9 - invest },
+    por_produto: produtos, por_canal: agrupar((v) => v.canal), por_campanha: agrupar((v) => v.utm_campaign || "(sem utm_campaign)"),
+    por_criativo: agrupar((v) => v.utm_content || "(sem utm_content)"), por_metodo: agrupar((v) => v.metodo_pagamento || "(não informado)"),
+    diario: dias, por_hora: horas, nao_reconhecidas: P.some((v) => v.utm_source === "tiktok") ? [{ source: "tiktok", medium: "video", campaign: "teste_tt", qtd: P.filter((v) => v.utm_source === "tiktok").length }] : [],
+  };
+  const ultimas = [...lista].filter((v) => (v.data_venda >= ini && v.data_venda <= fim) || (v.data_reembolso && v.data_reembolso >= ini && v.data_reembolso <= fim))
+    .sort((a, b) => b.pago_em.localeCompare(a.pago_em)).slice(0, 100);
+  return { resumo, ultimas, lista: P };
+}
+
+/* =====================================================================
+   INÍCIO
+   ===================================================================== */
+definirPeriodo("mes");
+if (MODO_DEMO) {
+  $("#aviso-demo").classList.remove("hidden");
+  $("#btn-sair").classList.add("hidden");
+  mostrarApp("demonstração");
+} else {
+  sb.auth.getSession().then(({ data }) => data.session ? mostrarApp(data.session.user.email) : mostrarLogin());
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") mostrarLogin(); });
+}
+</script>
+</body>
+</html>
