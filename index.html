@@ -163,6 +163,26 @@
   .login-box .btn { width: 100%; margin-top: 18px; }
   .msg-erro { color: var(--bad); font-size: 13.5px; margin-top: 10px; min-height: 1em; }
 
+  /* ---------- simulador ---------- */
+  .sim { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .sim-campos { display: grid; gap: 12px; }
+  .sim-campos label { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+  .sim-campos .ent { display: flex; align-items: center; gap: 8px; }
+  .sim-campos input[type=number] { width: 100%; border: 1px solid var(--line); background: #07142a; color: var(--ink); border-radius: 10px; padding: 10px 12px; font-size: 16px; }
+  .sim-campos input[type=range] { width: 100%; accent-color: var(--brand); }
+  .sim-campos small { color: var(--ink-3); font-size: 12px; }
+  .sim-campos .un { color: var(--ink-3); font-size: 13px; white-space: nowrap; }
+  .sim-grupo { border-top: 1px solid var(--line); padding-top: 12px; }
+  .sim-res { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; }
+  .sim-res .card .val { font-size: 22px; }
+  .sim-tabela td, .sim-tabela th { padding: 9px 10px; }
+  .sim-dica { background: rgba(47,128,255,.08); border: 1px solid rgba(99,164,255,.3); color: #cfe2ff; border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-top: 14px; }
+  .sim-barras { display: grid; gap: 10px; margin-top: 6px; }
+  .sim-barras .lin { display: grid; grid-template-columns: 120px minmax(0,1fr) 120px; gap: 10px; align-items: center; font-size: 13.5px; }
+  .sim-barras .tr { height: 14px; background: #0a1a33; border-radius: 7px; overflow: hidden; }
+  .sim-barras .tr > div { height: 100%; border-radius: 7px; }
+  @media (max-width: 900px) { .sim { grid-template-columns: minmax(0,1fr); } .sim-res { grid-template-columns: repeat(2, minmax(0,1fr)); } .sim-barras .lin { grid-template-columns: 90px minmax(0,1fr) 100px; } }
+
   /* ---------- conferência ---------- */
   .passos { color: var(--ink-2); font-size: 14px; margin: 0 0 14px; padding-left: 18px; }
   input[type=file] { color: var(--ink-2); }
@@ -200,6 +220,21 @@
     <input id="senha" type="password" autocomplete="current-password" required>
     <button class="btn" id="btn-entrar" type="submit">Entrar</button>
     <div class="msg-erro" id="erro-login"></div>
+    <p class="hidden" style="margin:14px 0 0;text-align:center"><a href="#" id="link-esqueci" style="color:var(--brand-2);font-size:13.5px">Esqueci minha senha</a></p>
+  </form>
+</section>
+
+<!-- =================== NOVA SENHA (depois do link do e-mail) =================== -->
+<section id="tela-nova-senha" class="hidden" style="position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:rgba(3,8,18,.85)">
+  <form class="login-box" id="form-nova-senha">
+    <div class="logo">Criar nova senha</div>
+    <p>Escolha uma senha nova para entrar no dashboard.</p>
+    <label for="nova-senha">Nova senha</label>
+    <input id="nova-senha" type="password" autocomplete="new-password" minlength="8" required>
+    <label for="nova-senha2">Repita a nova senha</label>
+    <input id="nova-senha2" type="password" autocomplete="new-password" minlength="8" required>
+    <button class="btn" id="btn-nova-senha" type="submit">Salvar nova senha</button>
+    <div class="msg-erro" id="erro-nova-senha"></div>
   </form>
 </section>
 
@@ -209,6 +244,7 @@
     <div class="logo">Êxito<span>.</span> Vendas</div>
     <nav class="tabs">
       <button class="tab ativo" data-aba="geral">Visão geral</button>
+      <button class="tab" data-aba="simulador">Simulador</button>
       <button class="tab" data-aba="conferencia">Conferência</button>
     </nav>
     <div class="usuario"><span id="email-logado"></span><button class="btn-sair" id="btn-sair">Sair</button></div>
@@ -284,6 +320,62 @@
       <div class="bloco">
         <h2>Últimas transações <small>até 100 do período</small></h2>
         <div class="rolagem" id="t-ultimas"></div>
+      </div>
+    </div>
+
+    <!-- ======== ABA SIMULADOR ======== -->
+    <div id="aba-simulador" class="hidden">
+      <div class="sim">
+        <div class="bloco">
+          <h2>Simule sua operação</h2>
+          <div class="sim-campos">
+            <div><label for="s-vendas">Vendas por dia</label>
+              <div class="ent"><input type="number" id="s-vendas" min="0" step="1" value="10"><span class="un">vendas/dia</span></div>
+              <input type="range" id="s-vendas-r" min="0" max="300" step="1" value="10" aria-label="Vendas por dia"></div>
+            <div><label for="s-preco">Preço do produto</label>
+              <div class="ent"><span class="un">R$</span><input type="number" id="s-preco" min="0" step="0.01" value="37"></div></div>
+            <div><label for="s-cpa">Custo por venda (CPA)</label>
+              <div class="ent"><span class="un">R$</span><input type="number" id="s-cpa" min="0" step="0.01" value="20"></div>
+              <small>quanto você gasta em anúncio para fazer 1 venda</small></div>
+            <div><label for="s-dias">Dias no período</label>
+              <div class="ent"><input type="number" id="s-dias" min="1" step="1" value="30"><span class="un">dias</span></div></div>
+
+            <div class="sim-grupo"><label for="s-bump-pct">Order bump: % de quem compra</label>
+              <div class="ent"><input type="number" id="s-bump-pct" min="0" max="100" step="1" value="0"><span class="un">%</span></div></div>
+            <div><label for="s-bump-preco">Preço do order bump</label>
+              <div class="ent"><span class="un">R$</span><input type="number" id="s-bump-preco" min="0" step="0.01" value="17"></div></div>
+
+            <div class="sim-grupo"><label for="s-reemb">Reembolsos</label>
+              <div class="ent"><input type="number" id="s-reemb" min="0" max="100" step="0.1" value="5"><span class="un">%</span></div></div>
+            <div><label for="s-taxa">Taxa da Greenn (porcentagem)</label>
+              <div class="ent"><input type="number" id="s-taxa" min="0" max="100" step="0.01" value="4.99"><span class="un">%</span></div></div>
+            <div><label for="s-taxa-fixa">Taxa da Greenn (fixa por venda)</label>
+              <div class="ent"><span class="un">R$</span><input type="number" id="s-taxa-fixa" min="0" step="0.01" value="0.99"></div></div>
+
+            <button class="btn sec" id="s-reais" type="button">Usar meus números reais do período</button>
+            <small id="s-reais-msg"></small>
+          </div>
+        </div>
+
+        <div>
+          <div class="sim-res" id="sim-res"></div>
+          <div class="bloco" style="margin-top:16px">
+            <h2>Para onde vai o dinheiro <small id="sim-per-tit">no mês</small></h2>
+            <div class="sim-barras" id="sim-barras"></div>
+          </div>
+          <div class="bloco">
+            <h2>Dia, semana e mês</h2>
+            <div class="rolagem" id="sim-tabela"></div>
+          </div>
+          <div class="bloco">
+            <h2>Quanto preciso vender? <small>meta de lucro</small></h2>
+            <div class="sim-campos" style="max-width:360px">
+              <div><label for="s-meta">Lucro que eu quero no período</label>
+                <div class="ent"><span class="un">R$</span><input type="number" id="s-meta" min="0" step="100" value="10000"></div></div>
+            </div>
+            <div class="sim-dica" id="sim-meta"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -421,7 +513,9 @@ function mostrarErro(t) { const el = $("#erro-geral"); el.textContent = t; el.cl
 /* =====================================================================
    DESENHAR
    ===================================================================== */
+let ultimoResumo = null;
 function desenhar(r, ultimas) {
+  ultimoResumo = r;
   const c = r.cards;
   $("#k-bruto").textContent = brl(c.bruto);
   $("#k-liquido").textContent = brl(c.liquido);
@@ -510,6 +604,85 @@ function nomeMetodo(m) {
 const COR_CANAL = { pago: "#338ced", recuperacao: "#00a888", organico: "#d28e05" };
 const COR_METODO = { "Pix": "#00a888", "Cartão de crédito": "#338ced", "Boleto": "#d28e05", "Dois cartões": "#63a4ff" };
 const COR_OUTRO = "#5b6f96";
+
+/* ---------- SIMULADOR ---------- */
+const sv = (id) => Math.max(0, parseFloat(String($(id).value).replace(",", ".")) || 0);
+function simular() {
+  const vd = sv("#s-vendas"), preco = sv("#s-preco"), cpa = sv("#s-cpa"), dias = Math.max(1, Math.round(sv("#s-dias")));
+  const bumpPct = Math.min(100, sv("#s-bump-pct")) / 100, bumpPreco = sv("#s-bump-preco");
+  const reemb = Math.min(100, sv("#s-reemb")) / 100, taxaPct = sv("#s-taxa") / 100, taxaFixa = sv("#s-taxa-fixa");
+
+  // por dia
+  const bumps = vd * bumpPct;
+  const bruto = vd * preco + bumps * bumpPreco;
+  const taxa = bruto * taxaPct + (vd + bumps) * taxaFixa;
+  const liquido = bruto - taxa;
+  const perdaReemb = liquido * reemb;               // o que volta para o cliente (parte líquida)
+  const invest = vd * cpa;
+  const lucro = liquido - perdaReemb - invest;
+  const ticket = vd ? bruto / vd : 0;
+  const roas = invest ? bruto / invest : null;
+  // por venda, quanto sobra antes do anúncio → CPA máximo para empatar
+  const sobraPorVenda = vd ? (liquido - perdaReemb) / vd : (preco * (1 - taxaPct) - taxaFixa) * (1 - reemb);
+  const cpaMax = sobraPorVenda;
+  const roasMin = cpaMax > 0 ? ticket / cpaMax : null;
+  const margem = bruto ? lucro / bruto : 0;
+
+  const P = (x) => x * dias;
+  const fr = (v) => v == null ? "–" : Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const cor = (v) => v > 0 ? "pos" : v < 0 ? "neg" : "";
+  $("#sim-res").innerHTML = [
+    ["c-receita", "Faturamento no período", brl(P(bruto)), `${brl(bruto)} por dia`],
+    ["c-meta", "Investimento em anúncios", brl(P(invest)), `${brl(invest)} por dia`],
+    ["c-final", "Lucro no período", `<span class="${cor(lucro)}">${brl(P(lucro))}</span>`, `${brl(lucro)} por dia · margem ${(margem * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`],
+    ["c-meta", "ROAS", fr(roas), `para empatar: ${fr(roasMin)}`],
+    ["c-meta", "CPA máximo", cpaMax > 0 ? brl(cpaMax) : "–", "acima disso, cada venda dá prejuízo"],
+    ["c-volume", "Ticket médio", brl(ticket), `${int(Math.round(P(vd)))} vendas no período`],
+  ].map(([c, rot, val, sub]) => `<div class="card ${c}"><div class="rot"><i></i>${rot}</div><div class="val num">${val}</div><div class="sub">${sub}</div></div>`).join("");
+
+  $("#sim-per-tit").textContent = `em ${dias} dia${dias == 1 ? "" : "s"}`;
+  const partes = [
+    ["Faturamento", P(bruto), "linear-gradient(90deg,#1f63d6,#4fa0ff)"],
+    ["Taxa Greenn", P(taxa), "#5b6f96"],
+    ["Reembolsos", P(perdaReemb), "#e76624"],
+    ["Anúncios", P(invest), "#00a888"],
+    ["Lucro", P(lucro), lucro >= 0 ? "#2fd08a" : "#ff6b6b"],
+  ];
+  const maxB = Math.max(...partes.map((x) => Math.abs(x[1])), 1);
+  $("#sim-barras").innerHTML = partes.map(([n, v, c]) => `<div class="lin"><span>${n}</span><div class="tr"><div style="width:${Math.max(1, 100 * Math.abs(v) / maxB).toFixed(1)}%;background:${c}"></div></div><b class="num" style="text-align:right">${brl(v)}</b></div>`).join("");
+
+  const linhas = [["Por dia", 1], ["Por semana", 7], [`No período (${dias} dias)`, dias], ["Por mês (30 dias)", 30]];
+  $("#sim-tabela").innerHTML = `<table class="sim-tabela"><thead><tr><th></th><th class="r">Vendas</th><th class="r">Faturamento</th><th class="r">Investimento</th><th class="r">Lucro</th></tr></thead><tbody>${linhas.map(([n, k]) =>
+    `<tr><td>${n}</td><td class="r num">${int(Math.round(vd * k))}</td><td class="r num">${brl(bruto * k)}</td><td class="r num">${brl(invest * k)}</td><td class="r num" style="color:${lucro >= 0 ? "#7de8b6" : "#ffadad"}">${brl(lucro * k)}</td></tr>`).join("")}</tbody></table>`;
+
+  const meta = sv("#s-meta");
+  const lucroPorVenda = cpaMax - cpa;
+  let txt;
+  if (lucroPorVenda <= 0) txt = `Com custo por venda de <b>${brl(cpa)}</b>, cada venda dá prejuízo de <b>${brl(-lucroPorVenda)}</b>. Para lucrar, o CPA precisa ficar abaixo de <b>${brl(cpaMax)}</b> (ou o ticket precisa subir, por exemplo com order bump).`;
+  else {
+    const totalVendas = Math.ceil(meta / lucroPorVenda);
+    const porDia = totalVendas / dias;
+    txt = `Cada venda deixa <b>${brl(lucroPorVenda)}</b> de lucro. Para lucrar <b>${brl(meta)}</b> em ${dias} dias você precisa de <b>${int(totalVendas)} vendas</b>, ou seja, <b>${porDia.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} vendas por dia</b>, investindo cerca de <b>${brl(totalVendas * cpa)}</b> (${brl(porDia * cpa)} por dia) e faturando <b>${brl(totalVendas * ticket)}</b>.`;
+  }
+  $("#sim-meta").innerHTML = txt;
+}
+["#s-preco", "#s-cpa", "#s-dias", "#s-bump-pct", "#s-bump-preco", "#s-reemb", "#s-taxa", "#s-taxa-fixa", "#s-meta"].forEach((id) => $(id).addEventListener("input", simular));
+$("#s-vendas").addEventListener("input", () => { $("#s-vendas-r").value = Math.min(300, sv("#s-vendas")); simular(); });
+$("#s-vendas-r").addEventListener("input", () => { $("#s-vendas").value = $("#s-vendas-r").value; simular(); });
+$("#s-reais").addEventListener("click", () => {
+  const r = ultimoResumo, msg = $("#s-reais-msg");
+  if (!r || !r.cards) { msg.textContent = "Abra a Visão geral uma vez para carregar os números."; return; }
+  const c = r.cards;
+  const n = Math.max(1, Math.round((new Date(periodo.fim + "T12:00:00Z") - new Date(periodo.ini + "T12:00:00Z")) / 864e5) + 1);
+  if (Number(c.vendas) > 0) {
+    $("#s-vendas").value = (Number(c.vendas) / n).toFixed(1); $("#s-vendas-r").value = Math.min(300, Number(c.vendas) / n);
+    $("#s-preco").value = Number(c.ticket).toFixed(2);
+    $("#s-reemb").value = Number(c.reemb_pct || 0).toFixed(1);
+  }
+  if (c.cpa != null) $("#s-cpa").value = Number(c.cpa).toFixed(2);
+  msg.textContent = `Preenchido com ${$("#periodo-txt").textContent}: ${int(c.vendas)} vendas em ${n} dias${c.cpa != null ? `, CPA ${brl(c.cpa)}` : ""}.`;
+  simular();
+});
 
 /* ---------- Meta: status, botão e tabelas ---------- */
 function statusMeta(m) {
@@ -865,6 +1038,29 @@ $("#form-login").addEventListener("submit", async (e) => {
   if (error) { $("#erro-login").textContent = "E-mail ou senha incorretos."; return; }
   mostrarApp(data.user.email);
 });
+$("#link-esqueci").addEventListener("click", async (e) => {
+  e.preventDefault();
+  const email = $("#email").value.trim();
+  const msg = $("#erro-login");
+  if (!email) { msg.textContent = "Digite seu e-mail no campo acima e clique de novo."; return; }
+  msg.textContent = "Enviando...";
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  msg.style.color = error ? "" : "var(--ok)";
+  msg.textContent = error ? "Não consegui enviar: " + error.message : "Pronto! Abra o e-mail que acabamos de enviar e clique no link para criar uma nova senha.";
+});
+$("#form-nova-senha").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const a = $("#nova-senha").value, b = $("#nova-senha2").value, msg = $("#erro-nova-senha");
+  if (a !== b) { msg.textContent = "As duas senhas não são iguais."; return; }
+  if (a.length < 8) { msg.textContent = "Use pelo menos 8 caracteres."; return; }
+  $("#btn-nova-senha").disabled = true;
+  const { data, error } = await sb.auth.updateUser({ password: a });
+  $("#btn-nova-senha").disabled = false;
+  if (error) { msg.textContent = "Não consegui salvar: " + error.message; return; }
+  $("#tela-nova-senha").classList.add("hidden");
+  history.replaceState(null, "", location.pathname);
+  mostrarApp(data.user.email);
+});
 $("#btn-sair").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); location.reload(); });
 
 $$(".chip[data-periodo]").forEach((b) => b.addEventListener("click", () => {
@@ -888,6 +1084,8 @@ $$(".tab").forEach((t) => t.addEventListener("click", () => {
   $$(".tab").forEach((x) => x.classList.toggle("ativo", x === t));
   $("#aba-geral").classList.toggle("hidden", t.dataset.aba !== "geral");
   $("#aba-conferencia").classList.toggle("hidden", t.dataset.aba !== "conferencia");
+  $("#aba-simulador").classList.toggle("hidden", t.dataset.aba !== "simulador");
+  if (t.dataset.aba === "simulador") simular();
   if (t.dataset.aba === "geral") grafico(ultimoDiario);
 }));
 
@@ -967,7 +1165,10 @@ if (MODO_DEMO) {
   mostrarApp("demonstração");
 } else {
   sb.auth.getSession().then(({ data }) => data.session ? mostrarApp(data.session.user.email) : mostrarLogin());
-  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") mostrarLogin(); });
+  sb.auth.onAuthStateChange((ev) => {
+    if (ev === "SIGNED_OUT") mostrarLogin();
+    if (ev === "PASSWORD_RECOVERY") $("#tela-nova-senha").classList.remove("hidden");
+  });
 }
 </script>
 </body>
