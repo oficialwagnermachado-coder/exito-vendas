@@ -148,6 +148,16 @@
   .grade-4 > .bloco { margin-bottom: 0; }
   @media (max-width: 1100px) { .grade-4 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
   @media (max-width: 700px) { .grade-4 { grid-template-columns: minmax(0,1fr); } }
+  .funil-linha .et { background: linear-gradient(160deg, #11274b 0%, #0b1931 100%); border: 1px solid var(--line); border-radius: 12px; padding: 14px; text-align: center; }
+  .funil-linha .et b { display: block; font-size: 24px; font-weight: 750; margin: 4px 0 2px; }
+  .funil-linha .et span { font-size: 12.5px; color: var(--ink-2); }
+  .funil-linha .et small { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 4px; }
+  .funil-linha { display: grid; grid-template-columns: minmax(0,1fr) 92px minmax(0,1fr) 92px minmax(0,1fr) 92px minmax(0,1fr) 92px minmax(0,1fr); align-items: center; }
+  .funil-linha .seta { text-align: center; font-size: 12px; color: var(--ink-3); line-height: 1.3; }
+  .funil-linha .seta .roas { display: inline-block; margin-bottom: 3px; min-width: 0; }
+  .nota { font-size: 12.5px; color: var(--ink-3); margin: 10px 0 0; }
+  table.tr-tab td, table.tr-tab th { white-space: nowrap; }
+  @media (max-width: 900px) { .funil-linha { grid-template-columns: minmax(0,1fr); gap: 6px; } .funil-linha .seta { padding: 2px 0; } }
   .tag.principal { background: rgba(99,164,255,.16); color: #a9cdff; }
   .st { display: inline-block; font-size: 12px; font-weight: 650; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
   .st.VENDA { background: rgba(47,208,138,.14); color: #7de8b6; }
@@ -254,6 +264,7 @@
     <div class="logo">Êxito<span>.</span> Vendas</div>
     <nav class="tabs">
       <button class="tab ativo" data-aba="geral">Visão geral</button>
+      <button class="tab" data-aba="trafego">Tráfego</button>
       <button class="tab" data-aba="simulador">Simulador</button>
       <button class="tab" data-aba="conferencia">Conferência</button>
     </nav>
@@ -339,6 +350,42 @@
         <h2>Últimas transações <small>até 100 do período</small></h2>
         <div class="rolagem" id="t-ultimas"></div>
       </div>
+    </div>
+
+    <!-- ======== ABA TRÁFEGO ======== -->
+    <div id="aba-trafego" class="hidden">
+      <div class="cards">
+        <div class="card c-meta"><div class="rot"><i></i>Investimento</div><div class="val num" id="t-k-gasto">–</div><div class="sub">gasto na Meta</div></div>
+        <div class="card c-meta"><div class="rot"><i></i>Impressões</div><div class="val num" id="t-k-imp">–</div><div class="sub" id="t-k-alc">–</div></div>
+        <div class="card c-meta"><div class="rot"><i></i>CPM</div><div class="val num" id="t-k-cpm">–</div><div class="sub">custo por mil impressões</div></div>
+        <div class="card c-meta"><div class="rot"><i></i>Cliques no link</div><div class="val num" id="t-k-cl">–</div><div class="sub" id="t-k-cpc">–</div></div>
+        <div class="card c-meta"><div class="rot"><i></i>CTR</div><div class="val num" id="t-k-ctr">–</div><div class="sub">cliques no link ÷ impressões</div></div>
+        <div class="card c-volume"><div class="rot"><i></i>Visualizações da página</div><div class="val num" id="t-k-lpv">–</div><div class="sub" id="t-k-cplpv">–</div></div>
+        <div class="card c-volume"><div class="rot"><i></i>Connect rate</div><div class="val num" id="t-k-con">–</div><div class="sub">página carregou ÷ cliques</div></div>
+        <div class="card c-volume"><div class="rot"><i></i>Inícios de checkout</div><div class="val num" id="t-k-ic">–</div><div class="sub" id="t-k-ic-sub">–</div></div>
+        <div class="card c-receita"><div class="rot"><i></i>Conversão da página</div><div class="val num" id="t-k-convp">–</div><div class="sub">vendas ÷ visualizações</div></div>
+        <div class="card c-receita"><div class="rot"><i></i>Vendas dos anúncios</div><div class="val num" id="t-k-vendas">–</div><div class="sub" id="t-k-cpa">–</div></div>
+      </div>
+
+      <div class="bloco">
+        <h2>Funil do anúncio até a venda <small>cada seta mostra quantos passaram para a etapa seguinte</small></h2>
+        <div class="funil-linha" id="t-funil"></div>
+        <p class="nota" id="t-funil-nota"></p>
+      </div>
+
+      <div class="bloco">
+        <h2>Dia a dia</h2>
+        <div class="rolagem" id="t-dias"></div>
+      </div>
+      <div class="bloco">
+        <h2>Campanhas</h2>
+        <div class="rolagem" id="t-camps"></div>
+      </div>
+      <div class="bloco">
+        <h2>Anúncios <small>vendas ligadas pelo nome do anúncio (utm_content)</small></h2>
+        <div class="rolagem" id="t-anuns"></div>
+      </div>
+      <p class="nota">Referências para produto de ticket baixo: CTR bom acima de 1,5%, connect rate bom acima de 70%, conversão da página boa acima de 2%. Verde é bom, amarelo é atenção, vermelho pede ajuste.</p>
     </div>
 
     <!-- ======== ABA SIMULADOR ======== -->
@@ -533,12 +580,14 @@ async function carregar(automatico = false) {
   ultimaCarga = Date.now();
   $("#atualizado").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }) + " · atualiza sozinho a cada 1 min";
   desenhar(resumo, ultimas);
+  if (!$("#aba-trafego").classList.contains("hidden")) carregarTrafego();
 }
 
 // ---------- atualização automática a cada 1 minuto ----------
 // Só roda com a aba visível e na Visão geral (não gasta nada com o navegador minimizado).
 function deveAtualizar() {
-  return !$("#app").classList.contains("hidden") && !$("#aba-geral").classList.contains("hidden")
+  return !$("#app").classList.contains("hidden")
+    && (!$("#aba-geral").classList.contains("hidden") || !$("#aba-trafego").classList.contains("hidden"))
     && document.visibilityState === "visible";
 }
 setInterval(() => { if (deveAtualizar()) carregar(true); }, 60 * 1000);
@@ -1130,9 +1179,103 @@ $$(".tab").forEach((t) => t.addEventListener("click", () => {
   $("#aba-geral").classList.toggle("hidden", t.dataset.aba !== "geral");
   $("#aba-conferencia").classList.toggle("hidden", t.dataset.aba !== "conferencia");
   $("#aba-simulador").classList.toggle("hidden", t.dataset.aba !== "simulador");
+  $("#aba-trafego").classList.toggle("hidden", t.dataset.aba !== "trafego");
   if (t.dataset.aba === "simulador") simular();
+  if (t.dataset.aba === "trafego") carregarTrafego();
   if (t.dataset.aba === "geral") grafico(ultimoDiario);
 }));
+
+/* =====================================================================
+   ABA TRÁFEGO
+   ===================================================================== */
+const div0 = (a, b) => (Number(b) > 0 ? Number(a) / Number(b) : null);
+const fPct = (v, casas = 1) => (v == null ? "–" : (v * 100).toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }) + "%");
+const fBrl = (v) => (v == null ? "–" : brl(v));
+// faixas: [abaixo disso é ruim, a partir disso é bom]
+const FAIXA = { ctr: [0.01, 0.015], con: [0.6, 0.7], conv: [0.01, 0.02], ic: [0.05, 0.10], chk: [0.2, 0.35] };
+function pill(v, faixa, casas = 1) {
+  if (v == null) return `<span class="roas sem">–</span>`;
+  const c = v < faixa[0] ? "ruim" : v < faixa[1] ? "medio" : "bom";
+  return `<span class="roas ${c}">${fPct(v, casas)}</span>`;
+}
+let carregandoTrafego = false;
+async function carregarTrafego() {
+  if (carregandoTrafego) return;
+  carregandoTrafego = true;
+  try {
+    let t;
+    if (MODO_DEMO) t = demoTrafego();
+    else {
+      const r = await sb.rpc("trafego_resumo", { p_inicio: periodo.ini, p_fim: periodo.fim, p_produto: filtro.produto || null });
+      if (r.error) throw r.error;
+      t = r.data;
+    }
+    if (t) desenharTrafego(t);
+  } catch (e) { mostrarErro("Tráfego: " + (e.message || e)); }
+  carregandoTrafego = false;
+}
+function metricas(x) {
+  return {
+    cpm: div0(x.gasto * 1000, x.impressoes), ctr: div0(x.cliques_link, x.impressoes), cpc: div0(x.gasto, x.cliques_link),
+    con: div0(x.lpv, x.cliques_link), ic: div0(x.ic, x.lpv), chk: div0(x.vendas, x.ic), conv: div0(x.vendas, x.lpv),
+    cpa: div0(x.gasto, x.vendas), roas: div0(x.faturamento, x.gasto),
+  };
+}
+function desenharTrafego(t) {
+  const x = t.totais, m = metricas(x), temIC = Number(x.ic) > 0;
+  $("#t-k-gasto").textContent = brl(x.gasto);
+  $("#t-k-imp").textContent = int(x.impressoes);
+  $("#t-k-alc").textContent = Number(x.alcance) ? `alcance: ${int(x.alcance)} pessoas` : "quantas vezes o anúncio apareceu";
+  $("#t-k-cpm").textContent = fBrl(m.cpm);
+  $("#t-k-cl").textContent = int(x.cliques_link);
+  $("#t-k-cpc").textContent = m.cpc != null ? `custo por clique: ${brl(m.cpc)}` : "custo por clique: –";
+  $("#t-k-ctr").innerHTML = pill(m.ctr, FAIXA.ctr, 2);
+  $("#t-k-lpv").textContent = int(x.lpv);
+  $("#t-k-cplpv").textContent = div0(x.gasto, x.lpv) != null ? `custo por visualização: ${brl(div0(x.gasto, x.lpv))}` : "custo por visualização: –";
+  $("#t-k-con").innerHTML = pill(m.con, FAIXA.con, 0);
+  $("#t-k-ic").textContent = temIC ? int(x.ic) : "–";
+  $("#t-k-ic-sub").textContent = temIC ? `${fPct(m.ic)} de quem viu a página` : "o pixel ainda não registrou";
+  $("#t-k-convp").innerHTML = pill(m.conv, FAIXA.conv, 2);
+  $("#t-k-vendas").textContent = int(x.vendas);
+  $("#t-k-cpa").textContent = m.cpa != null ? `custo por venda: ${brl(m.cpa)} · ROAS ${fmtRoas(m.roas != null ? +m.roas.toFixed(2) : null)}` : "custo por venda: –";
+
+  const et = (rot, v, sub) => `<div class="et"><span>${rot}</span><b class="num">${v}</b>${sub ? `<small>${sub}</small>` : ""}</div>`;
+  const seta = (txt, v, faixa, casas) => `<div class="seta">${pill(v, faixa, casas)}<br>${txt} ➜</div>`;
+  $("#t-funil").innerHTML =
+    et("Impressões", int(x.impressoes), m.cpm != null ? `CPM ${brl(m.cpm)}` : "") +
+    seta("CTR", m.ctr, FAIXA.ctr, 2) +
+    et("Cliques no link", int(x.cliques_link), m.cpc != null ? `CPC ${brl(m.cpc)}` : "") +
+    seta("connect rate", m.con, FAIXA.con, 0) +
+    et("Página carregou", int(x.lpv), "") +
+    seta("foram ao checkout", temIC ? m.ic : null, FAIXA.ic, 1) +
+    et("Início de checkout", temIC ? int(x.ic) : "–", temIC ? "" : "sem dados do pixel") +
+    seta("compraram", temIC ? m.chk : null, FAIXA.chk, 1) +
+    et("Vendas", int(x.vendas), m.cpa != null ? `CPA ${brl(m.cpa)}` : "");
+  $("#t-funil-nota").textContent = temIC
+    ? `Conversão da página (vendas ÷ visualizações): ${fPct(m.conv, 2)}.`
+    : `Conversão da página (vendas ÷ visualizações): ${fPct(m.conv, 2)}. O início de checkout aparece quando o pixel da Meta registrar o evento InitiateCheckout no checkout.`;
+
+  const cab = `<th class="r">Invest.</th><th class="r">Impr.</th><th class="r">CPM</th><th class="r">Cliques</th><th class="r">CTR</th><th class="r">CPC</th><th class="r">Página</th><th class="r">Connect</th><th class="r">Checkout</th><th class="r">Vendas</th><th class="r">Conv. página</th><th class="r">CPA</th>`;
+  const cel = (r) => { const q = metricas(r); return `<td class="r num">${brl(r.gasto)}</td><td class="r num">${int(r.impressoes)}</td><td class="r num">${fBrl(q.cpm)}</td>
+    <td class="r num">${int(r.cliques_link)}</td><td class="r">${pill(q.ctr, FAIXA.ctr, 2)}</td><td class="r num">${fBrl(q.cpc)}</td>
+    <td class="r num">${int(r.lpv)}</td><td class="r">${pill(q.con, FAIXA.con, 0)}</td><td class="r num">${Number(r.ic) ? int(r.ic) : "–"}</td>
+    <td class="r num">${int(r.vendas)}</td><td class="r">${Number(r.vendas) || Number(r.lpv) >= 50 ? pill(q.conv, FAIXA.conv, 2) : `<span class="roas sem">${fPct(q.conv, 2)}</span>`}</td><td class="r num">${fBrl(q.cpa)}</td>`; };
+  const vazio = `<div class="vazio">Sem anúncios rodando nesse período.</div>`;
+  const dias = (t.diario || []).filter((d) => Number(d.gasto) || Number(d.vendas)).reverse();
+  $("#t-dias").innerHTML = dias.length ? `<table class="tr-tab"><thead><tr><th>Dia</th>${cab}</tr></thead><tbody>${dias.map((d) => `<tr><td class="num">${fmtDia(d.dia)}</td>${cel(d)}</tr>`).join("")}</tbody></table>` : vazio;
+  const cs = t.campanhas || [];
+  $("#t-camps").innerHTML = cs.length ? `<table class="tr-tab"><thead><tr><th>Campanha</th>${cab}</tr></thead><tbody>${cs.map((c) => `<tr><td class="nome-cel" title="${esc(c.nome)}">${esc(c.nome || c.id)}</td>${cel(c)}</tr>`).join("")}</tbody></table>` : vazio;
+  const as = t.anuncios || [];
+  $("#t-anuns").innerHTML = as.length ? `<table class="tr-tab"><thead><tr><th>Anúncio</th>${cab}</tr></thead><tbody>${as.map((a) => `<tr><td class="nome-cel" title="${esc(a.campanha)}">${esc(a.nome)}</td>${cel(a)}</tr>`).join("")}</tbody></table>` : vazio;
+}
+function demoTrafego() {
+  const ads = [["video_dor", 120, 5200, 110, 82, 14, 4], ["video_bastidor", 95, 4300, 70, 49, 9, 2], ["carrossel_prova", 60, 3100, 31, 20, 3, 1]];
+  const anuncios = ads.map(([nome, gasto, impressoes, cliques_link, lpv, ic, vendas]) => ({ nome, campanha: "EDITA | FRIO", gasto, impressoes, cliques_link, lpv, ic, vendas, faturamento: vendas * 37 }));
+  const soma = (k) => anuncios.reduce((a, b) => a + b[k], 0);
+  const totais = { gasto: soma("gasto"), impressoes: soma("impressoes"), alcance: 10400, cliques_link: soma("cliques_link"), lpv: soma("lpv"), ic: soma("ic"), vendas: soma("vendas"), faturamento: soma("faturamento") };
+  const diario = []; for (let d = periodo.ini, i = 0; d <= periodo.fim; d = somaDias(d, 1), i++) diario.push({ dia: d, gasto: 30 + (i % 4) * 5, impressoes: 1300 + i * 20, cliques_link: 25 + (i % 3) * 4, lpv: 18 + (i % 3) * 3, ic: 3, vendas: i % 2, faturamento: (i % 2) * 37 });
+  return { totais, diario, campanhas: [{ id: "1", nome: "EDITA | FRIO", ...totais }], anuncios };
+}
 
 /* =====================================================================
    MODO DEMONSTRAÇÃO (só aparece antes de configurar o Supabase)
