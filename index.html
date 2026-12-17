@@ -158,6 +158,16 @@
   .nota { font-size: 12.5px; color: var(--ink-3); margin: 10px 0 0; }
   table.tr-tab td, table.tr-tab th { white-space: nowrap; }
   @media (max-width: 900px) { .funil-linha { grid-template-columns: minmax(0,1fr); gap: 6px; } .funil-linha .seta { padding: 2px 0; } }
+  .tag.manual { background: rgba(210,142,5,.16); color: #ffd27a; margin-left: 0; }
+  .ment-form { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1.2fr 1fr auto; gap: 10px; align-items: end; }
+  .ment-form label { display: block; font-size: 12.5px; color: var(--ink-2); margin-bottom: 4px; }
+  .ment-form input, .ment-form select { width: 100%; border: 1px solid var(--line); background: #07142a; color: var(--ink); border-radius: 10px; padding: 9px 11px; font-size: 15px; }
+  .ment-form .btn { white-space: nowrap; }
+  .ment-msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .ment-msg.ok { color: #7de8b6; } .ment-msg.erro { color: #ffadad; }
+  .btn-x { background: transparent; border: 1px solid var(--line); color: var(--ink-3); border-radius: 8px; padding: 4px 9px; font-size: 12px; cursor: pointer; }
+  .btn-x.conf { border-color: #ff6b6b; color: #ffadad; }
+  @media (max-width: 1100px) { .ment-form { grid-template-columns: 1fr 1fr; } .ment-form .btn { grid-column: 1 / -1; } }
   .tag.principal { background: rgba(99,164,255,.16); color: #a9cdff; }
   .st { display: inline-block; font-size: 12px; font-weight: 650; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
   .st.VENDA { background: rgba(47,208,138,.14); color: #7de8b6; }
@@ -265,6 +275,7 @@
     <nav class="tabs">
       <button class="tab ativo" data-aba="geral">Visão geral</button>
       <button class="tab" data-aba="trafego">Tráfego</button>
+      <button class="tab" data-aba="mentorias">Mentorias</button>
       <button class="tab" data-aba="simulador">Simulador</button>
       <button class="tab" data-aba="conferencia">Conferência</button>
     </nav>
@@ -293,7 +304,7 @@
       <label for="f-produto">Produto</label>
       <select id="f-produto" class="sel"><option value="">Todos os produtos</option></select>
       <label for="f-plataforma">Plataforma</label>
-      <select id="f-plataforma" class="sel"><option value="">Todas</option><option value="greenn">Greenn</option><option value="hotmart">Hotmart</option></select>
+      <select id="f-plataforma" class="sel"><option value="">Todas</option><option value="greenn">Greenn</option><option value="hotmart">Hotmart</option><option value="manual">Manual (mentorias)</option></select>
     </div>
 
     <div id="erro-geral" class="alerta erro hidden"></div>
@@ -386,6 +397,41 @@
         <div class="rolagem" id="t-anuns"></div>
       </div>
       <p class="nota">Referências para produto de ticket baixo: CTR bom acima de 1,5%, connect rate bom acima de 70%, conversão da página boa acima de 2%. Verde é bom, amarelo é atenção, vermelho pede ajuste.</p>
+    </div>
+
+    <!-- ======== ABA MENTORIAS ======== -->
+    <div id="aba-mentorias" class="hidden">
+      <div class="cards">
+        <div class="card c-receita"><div class="rot"><i></i>Este mês</div><div class="val num" id="m-k-mes">–</div><div class="sub" id="m-k-mes-sub">–</div></div>
+        <div class="card c-receita"><div class="rot"><i></i>Mês passado</div><div class="val num" id="m-k-ant">–</div><div class="sub" id="m-k-ant-sub">–</div></div>
+        <div class="card c-volume"><div class="rot"><i></i>Últimos 12 meses</div><div class="val num" id="m-k-ano">–</div><div class="sub" id="m-k-ano-sub">–</div></div>
+        <div class="card c-volume"><div class="rot"><i></i>Ticket médio</div><div class="val num" id="m-k-ticket">–</div><div class="sub">por mentoria vendida</div></div>
+        <div class="card c-final"><div class="rot"><i></i>Peso no faturamento</div><div class="val num" id="m-k-peso">–</div><div class="sub">mentorias ÷ tudo que entrou no mês</div></div>
+      </div>
+
+      <div class="bloco">
+        <h2>Lançar mentoria vendida</h2>
+        <form class="ment-form" id="ment-form">
+          <div><label for="m-cliente">Cliente</label><input id="m-cliente" required placeholder="Nome do cliente"></div>
+          <div><label for="m-valor">Valor (R$)</label><input id="m-valor" type="number" min="0" step="0.01" required placeholder="5000"></div>
+          <div><label for="m-data">Data da venda</label><input id="m-data" type="date" required></div>
+          <div><label for="m-metodo">Pagamento</label><select id="m-metodo"><option>PIX</option><option>Cartão</option><option>Boleto</option><option>Transferência</option><option>Parcelado</option></select></div>
+          <div><label for="m-origem">De onde veio</label><select id="m-origem"><option value="">Não sei</option><option>Indicação</option><option>Instagram</option><option>Tráfego pago</option><option>Evento</option><option>Cliente antigo</option><option>Outro</option></select></div>
+          <div><label for="m-liquido">Líquido (opcional)</label><input id="m-liquido" type="number" min="0" step="0.01" placeholder="se teve taxa"></div>
+          <button class="btn" type="submit" id="m-btn">Lançar</button>
+        </form>
+        <div class="ment-msg" id="m-msg"></div>
+      </div>
+
+      <div class="grade-2 linha-blocos">
+        <div class="bloco"><h2>Por mês</h2><div id="m-meses"></div></div>
+        <div class="bloco"><h2>Por cliente <small>últimos 12 meses</small></h2><div id="m-clientes"></div></div>
+      </div>
+      <div class="bloco">
+        <h2>Mentorias lançadas</h2>
+        <div class="rolagem" id="m-lista"></div>
+        <p class="nota">Lançou errado? Clique em "excluir" duas vezes e lance de novo. As mentorias também entram na Visão geral; para ver os produtos digitais sem elas, use o filtro de produto ou de plataforma.</p>
+      </div>
     </div>
 
     <!-- ======== ABA SIMULADOR ======== -->
@@ -696,8 +742,8 @@ function nomeMetodo(m) {
 const COR_CANAL = { pago: "#338ced", recuperacao: "#00a888", organico: "#d28e05" };
 const COR_METODO = { "Pix": "#00a888", "Cartão de crédito": "#338ced", "Boleto": "#d28e05", "Dois cartões": "#63a4ff" };
 const COR_OUTRO = "#5b6f96";
-const COR_PLAT = { greenn: "#00a888", hotmart: "#e76624" };
-const NOME_PLAT = { greenn: "Greenn", hotmart: "Hotmart" };
+const COR_PLAT = { greenn: "#00a888", hotmart: "#e76624", manual: "#d28e05" };
+const NOME_PLAT = { greenn: "Greenn", hotmart: "Hotmart", manual: "Manual" };
 
 /* ---------- SIMULADOR ---------- */
 const sv = (id) => Math.max(0, parseFloat(String($(id).value).replace(",", ".")) || 0);
@@ -1180,6 +1226,8 @@ $$(".tab").forEach((t) => t.addEventListener("click", () => {
   $("#aba-conferencia").classList.toggle("hidden", t.dataset.aba !== "conferencia");
   $("#aba-simulador").classList.toggle("hidden", t.dataset.aba !== "simulador");
   $("#aba-trafego").classList.toggle("hidden", t.dataset.aba !== "trafego");
+  $("#aba-mentorias").classList.toggle("hidden", t.dataset.aba !== "mentorias");
+  if (t.dataset.aba === "mentorias") carregarMentorias();
   if (t.dataset.aba === "simulador") simular();
   if (t.dataset.aba === "trafego") carregarTrafego();
   if (t.dataset.aba === "geral") grafico(ultimoDiario);
@@ -1276,6 +1324,86 @@ function demoTrafego() {
   const diario = []; for (let d = periodo.ini, i = 0; d <= periodo.fim; d = somaDias(d, 1), i++) diario.push({ dia: d, gasto: 30 + (i % 4) * 5, impressoes: 1300 + i * 20, cliques_link: 25 + (i % 3) * 4, lpv: 18 + (i % 3) * 3, ic: 3, vendas: i % 2, faturamento: (i % 2) * 37 });
   return { totais, diario, campanhas: [{ id: "1", nome: "EDITA | FRIO", ...totais }], anuncios };
 }
+
+/* =====================================================================
+   ABA MENTORIAS
+   ===================================================================== */
+let mentoriasCache = [];
+const hojeISO = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+async function carregarMentorias() {
+  if (!$("#m-data").value) $("#m-data").value = hojeISO();
+  const ini12 = somaDias(hojeISO().slice(0, 8) + "01", -335).slice(0, 8) + "01";
+  let lista, todasMes = 0;
+  const mesAtual = hojeISO().slice(0, 7);
+  try {
+    if (MODO_DEMO) {
+      lista = [["Ana", 3000, mesAtual + "-05"], ["Bruno", 5000, "2026-11-10"], ["Carla", 2000, "2026-11-20"]].map(([c, v, d], i) => ({ transaction_id: "MENT-" + i, cliente_nome: c, valor_brl: v, valor_liquido_brl: v, data_venda: d, metodo_pagamento: "PIX", utm_campaign: "Indicação", tipo: "VENDA" }));
+      todasMes = 9000;
+    } else {
+      const [a, b] = await Promise.all([
+        sb.from("vendas_painel").select("transaction_id,cliente_nome,valor_brl,valor_liquido_brl,data_venda,metodo_pagamento,utm_campaign,tipo,origem")
+          .eq("categoria", "mentoria").gte("data_venda", ini12).order("data_venda", { ascending: false }),
+        sb.from("vendas_painel").select("valor_liquido_brl").eq("tipo", "VENDA").eq("ignorada", false)
+          .gte("data_venda", mesAtual + "-01").lte("data_venda", mesAtual + "-31"),
+      ]);
+      if (a.error) throw a.error;
+      lista = a.data || [];
+      todasMes = (b.data || []).reduce((s, x) => s + Number(x.valor_liquido_brl || 0), 0);
+    }
+  } catch (e) { mostrarErro("Mentorias: " + (e.message || e)); return; }
+  mentoriasCache = lista;
+  desenharMentorias(lista, todasMes);
+}
+function desenharMentorias(lista, todasMes) {
+  const vendas = lista.filter((x) => x.tipo === "VENDA");
+  const mesAtual = hojeISO().slice(0, 7), mesAnt = somaDias(mesAtual + "-01", -1).slice(0, 7);
+  const doMes = (m) => vendas.filter((x) => x.data_venda.slice(0, 7) === m);
+  const soma = (l) => l.reduce((s, x) => s + Number(x.valor_brl || 0), 0);
+  const qt = (n) => `${n} mentoria${n === 1 ? "" : "s"}`;
+  const a = doMes(mesAtual), b = doMes(mesAnt);
+  $("#m-k-mes").textContent = brl(soma(a)); $("#m-k-mes-sub").textContent = qt(a.length);
+  $("#m-k-ant").textContent = brl(soma(b)); $("#m-k-ant-sub").textContent = qt(b.length);
+  $("#m-k-ano").textContent = brl(soma(vendas)); $("#m-k-ano-sub").textContent = qt(vendas.length);
+  $("#m-k-ticket").textContent = vendas.length ? brl(soma(vendas) / vendas.length) : "–";
+  const liqMes = a.reduce((s, x) => s + Number(x.valor_liquido_brl || 0), 0);
+  $("#m-k-peso").textContent = todasMes > 0 ? fPct(liqMes / todasMes, 0) : "–";
+
+  const meses = {}; vendas.forEach((x) => { const m = x.data_venda.slice(0, 7); (meses[m] = meses[m] || { nome: m, qtd: 0, valor: 0 }); meses[m].qtd++; meses[m].valor += Number(x.valor_brl); });
+  const nomeMes = (m) => ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][+m.slice(5, 7) - 1] + "/" + m.slice(2, 4);
+  tabela("#m-meses", Object.values(meses).sort((p, q) => q.nome.localeCompare(p.nome)).map((x) => ({ ...x, nome: nomeMes(x.nome), reemb: 0 })), (x) => esc(x.nome));
+  const cli = {}; vendas.forEach((x) => { const c = x.cliente_nome || "Sem nome"; (cli[c] = cli[c] || { nome: c, qtd: 0, valor: 0, reemb: 0 }); cli[c].qtd++; cli[c].valor += Number(x.valor_brl); });
+  tabela("#m-clientes", Object.values(cli).sort((p, q) => q.valor - p.valor), (x) => esc(x.nome));
+
+  $("#m-lista").innerHTML = lista.length ? `<table><thead><tr><th>Data</th><th>Cliente</th><th class="r">Valor</th><th class="r">Líquido</th><th>Pagamento</th><th>De onde veio</th><th></th></tr></thead><tbody>${lista.map((x) => `
+    <tr><td class="num">${fmtDiaAno(x.data_venda)}</td><td>${esc(x.cliente_nome || "–")}</td><td class="r num">${brl(x.valor_brl)}</td><td class="r num">${brl(x.valor_liquido_brl)}</td>
+    <td>${esc(x.metodo_pagamento || "–")}</td><td>${esc(x.utm_campaign || "–")}</td>
+    <td class="r">${x.origem === "manual_mentoria" || MODO_DEMO ? `<button class="btn-x" data-excluir="${esc(x.transaction_id)}">excluir</button>` : ""}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="vazio">Nenhuma mentoria lançada ainda.</div>`;
+}
+$("#ment-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msg = $("#m-msg"), btn = $("#m-btn");
+  const dados = { p_cliente: $("#m-cliente").value.trim(), p_valor: Number($("#m-valor").value), p_data: $("#m-data").value,
+    p_metodo: $("#m-metodo").value, p_origem_cliente: $("#m-origem").value || null, p_liquido: $("#m-liquido").value ? Number($("#m-liquido").value) : null };
+  if (!dados.p_cliente || !(dados.p_valor > 0) || !dados.p_data) { msg.className = "ment-msg erro"; msg.textContent = "Preencha cliente, valor e data."; return; }
+  if (MODO_DEMO) { msg.className = "ment-msg ok"; msg.textContent = "Demonstração: nada foi salvo."; return; }
+  btn.disabled = true; msg.className = "ment-msg"; msg.textContent = "Salvando...";
+  const { error } = await sb.rpc("lancar_mentoria", dados);
+  btn.disabled = false;
+  if (error) { msg.className = "ment-msg erro"; msg.textContent = "Não salvou: " + error.message; return; }
+  msg.className = "ment-msg ok"; msg.textContent = `Lançado: ${dados.p_cliente}, ${brl(dados.p_valor)}.`;
+  $("#m-cliente").value = ""; $("#m-valor").value = ""; $("#m-liquido").value = "";
+  carregarMentorias(); carregar(true);
+});
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-excluir]"); if (!b) return;
+  if (!b.classList.contains("conf")) { b.classList.add("conf"); b.textContent = "confirmar?"; setTimeout(() => { b.classList.remove("conf"); b.textContent = "excluir"; }, 4000); return; }
+  if (MODO_DEMO) return;
+  b.disabled = true;
+  const { error } = await sb.rpc("excluir_mentoria", { p_id: b.dataset.excluir });
+  if (error) { mostrarErro("Excluir: " + error.message); b.disabled = false; return; }
+  carregarMentorias(); carregar(true);
+});
 
 /* =====================================================================
    MODO DEMONSTRAÇÃO (só aparece antes de configurar o Supabase)
